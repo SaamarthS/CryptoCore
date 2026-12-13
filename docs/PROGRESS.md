@@ -15,16 +15,16 @@
 - Clock instrumentation exposed both halves of each DONE pulse. Sample on DONE and clock high. Measured benchmark results are recorded in FINAL_REPORT.md.
 - Team backlog IDs 1–12 and 14 have implementations or documentation. Item 13 is optional FPGA work and requires a board choice. Physical implementation and speedup are unmeasured.
 
-## Local repository and publication
-D:\CryptoCore is a standalone repository on main. GitHub repository creation was unavailable through the connected API, gh was absent, and browser automation could not initialize with the drive-root workspace. No remote was created. When a GitHub CLI session is available on the team machine, run from the repository root with the intended account:
+## Repository and issue tracker
 
-```powershell
-gh auth status
-gh repo create CryptoCore --private --description "An educational digital cryptographic co-processor implemented in Logisim Evolution with a Python host, cipher verification and optional FPGA deployment." --source . --remote origin --push
-```
+The project is published in the private [SaamarthS/CryptoCore repository](https://github.com/SaamarthS/CryptoCore). The local checkout at `D:\CryptoCore` tracks `origin/main`.
+
+All 14 [roadmap items](ROADMAP.md) have corresponding [GitHub issues](https://github.com/SaamarthS/CryptoCore/issues?q=is%3Aissue). The issue numbers match the roadmap IDs. Issues #1–#12 and #14 are closed as completed. The remaining issue, [#13 · Physical synthesis and measurements](https://github.com/SaamarthS/CryptoCore/issues/13), belongs to Member B and is blocked on FPGA board selection and access.
+
+Owner labels identify Member A (software and integration), Member B (digital logic) and Member C (cryptography and QA). Shared tasks carry each responsible role. GitHub's issue dependency links record the prerequisites from the roadmap.
 
 ## Next session
-Rehearse DEMO.md on the presentation machine. Keep the demo inputs short for AES because every block launches a JVM. If faster simulation is desired, keep one AES simulation alive for multiple counter blocks. Choose an FPGA board only if the team elects the optional extension. The local simulator demo requires no repository publication or board.
+Rehearse DEMO.md on the presentation machine. Keep the demo inputs short for AES because every block launches a JVM. If faster simulation is desired, keep one AES simulation alive for multiple counter blocks. Choose an FPGA board only if the team elects the optional extension. The simulator demo can run on the presentation machine without an FPGA.
 
 ## Release verification
 The complete suite ran with CRYPTOCORE_SIM_TESTS=1 on December 13: 20 tests passed in 27.304 seconds, zero failures and zero skips. Coverage includes all 65,536 software SPN block/key pairs, all four simulated XOR combinations, all S-box/rotation/permutation table entries, register and shift captures, reset recovery, binary file reconstruction, educational and GCM authentication, simulated AES known answers and Streamlit text encryption in each cipher mode. Simulator tests use actual JVM output. Manual GUI rehearsal on the team's presentation machine remains outstanding. Regenerating all schematic files produced no Git diff. Python bytecode compilation passed.

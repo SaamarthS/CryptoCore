@@ -1,5 +1,5 @@
 # Delivery backlog
-The table doubles as the local issue tracker. Estimates are student-hours before verification.
+Each ID is the matching issue number in the [GitHub tracker](https://github.com/SaamarthS/CryptoCore/issues?q=is%3Aissue). Use the tracker for current status, role ownership and dependencies. Estimates are student-hours before verification.
 
 | ID | Work | Owner | Depends on | Hours | Labels |
 |---|---|---|---|---:|---|
