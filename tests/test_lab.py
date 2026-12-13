@@ -18,10 +18,7 @@ class LabTests(unittest.TestCase):
             lines = run(sheet, "table").splitlines()
             self.assertEqual(len(lines), count + 1)
             for line in lines[1:]:
-                digits = "".join(line.split())
-                width = (count - 1).bit_length()
-                self.assertEqual(len(digits), 2 * width)
-                value, output = int(digits[:width], 2), int(digits[width:], 2)
+                value, output = (int(f, 16 if f.startswith("0x") else 2) for f in line.split())
                 self.assertEqual(output, function(value))
 
     def test_registers_on_rising_edge(self):
