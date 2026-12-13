@@ -1,0 +1,2 @@
+# Working agreements
+Maintain byte order and frame compatibility. Inspect docs/INTERFACE_SPEC.md before changes. Keep reference ciphers free from file I/O. Run the automated suite and real simulator integration before claiming a hardware milestone. Mark unavailable tests explicitly. Record decisions, tests and blockers in docs/PROGRESS.md. Explain gates, state transitions and timing with vectors that students can reproduce. Never calculate a reference result and present it as simulated or physical execution. Keep local keys, uploads and third-party binaries out of Git.
