@@ -1407,35 +1407,47 @@
       <a name="appearance" val="classic" />
     </comp>
     <comp lib="0" name="Tunnel" loc="(200,2310)">
-      <a name="label" val="BUSY" />
+      <a name="label" val="CLK" />
       <a name="width" val="1" />
       <a name="facing" val="east" />
     </comp>
     <comp lib="0" name="Pin" loc="(200,2310)">
-      <a name="label" val="busy" />
+      <a name="label" val="clock_sample" />
       <a name="width" val="1" />
       <a name="facing" val="west" />
       <a name="output" val="true" />
       <a name="appearance" val="classic" />
     </comp>
     <comp lib="0" name="Tunnel" loc="(620,2310)">
-      <a name="label" val="DONE" />
+      <a name="label" val="BUSY" />
       <a name="width" val="1" />
       <a name="facing" val="east" />
     </comp>
     <comp lib="0" name="Pin" loc="(620,2310)">
-      <a name="label" val="done" />
+      <a name="label" val="busy" />
       <a name="width" val="1" />
       <a name="facing" val="west" />
       <a name="output" val="true" />
       <a name="appearance" val="classic" />
     </comp>
     <comp lib="0" name="Tunnel" loc="(1040,2310)">
-      <a name="label" val="STOP" />
+      <a name="label" val="DONE" />
       <a name="width" val="1" />
       <a name="facing" val="east" />
     </comp>
     <comp lib="0" name="Pin" loc="(1040,2310)">
+      <a name="label" val="done" />
+      <a name="width" val="1" />
+      <a name="facing" val="west" />
+      <a name="output" val="true" />
+      <a name="appearance" val="classic" />
+    </comp>
+    <comp lib="0" name="Tunnel" loc="(1460,2310)">
+      <a name="label" val="STOP" />
+      <a name="width" val="1" />
+      <a name="facing" val="east" />
+    </comp>
+    <comp lib="0" name="Pin" loc="(1460,2310)">
       <a name="label" val="halt" />
       <a name="width" val="1" />
       <a name="facing" val="west" />

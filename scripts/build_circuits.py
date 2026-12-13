@@ -60,13 +60,13 @@ class Sheet:
         for i, bit in enumerate(bits):
             self.net(x + 20, y + (i - n // 2) * 20, bit, facing="west")
 
-    def reg(self, d, q, enable="ONE", width=1):
+    def reg(self, d, q, enable="ONE", width=1, reset="RESET"):
         x, y = self.cell()
         self.comp(4, "Register", x, y, width=width, appearance="classic")
         self.net(x - 30, y, d, width)
         self.net(x - 30, y + 10, enable)
         self.net(x - 20, y + 20, "CLK", facing="north")
-        self.net(x - 10, y + 20, "RESET", facing="north")
+        self.net(x - 10, y + 20, reset, facing="north")
         self.net(x, y, q, width, "west")
 
     def mux(self, a, b, select, out):
@@ -77,10 +77,16 @@ class Sheet:
         self.net(x - 10, y + 20, select, facing="north")
         self.net(x, y, out, 8, "west")
 
-    def controller(self, steps, batch=False):
+    def controller(self, steps, batch=False, reset_fixture=False):
         self.const("ONE", 1)
         self.const("START", 1)
-        self.const("RESET", 0)
+        if reset_fixture:
+            self.const("ZERO", 0)
+            self.reg("ONE", "DELAY1", reset="ZERO")
+            self.reg("DELAY1", "DELAY2", reset="ZERO")
+            self.gate("XOR", "DELAY1", "DELAY2", "RESET")
+        else:
+            self.const("RESET", 0)
         x, y = self.cell()
         self.comp(0, "Clock", x, y)
         self.net(x, y, "CLK", facing="west")
@@ -102,6 +108,7 @@ class Sheet:
         self.gate("AND", "READY", "ARMED" if batch else "START", "LOAD")
 
     def status(self, batch=False):
+        self.pin("CLK", "clock_sample")
         self.pin("BUSY", "busy")
         self.pin("DONE", "done")
         self.pin("STOP" if batch else "DONE", "halt")
@@ -125,9 +132,9 @@ def xor():
     s.save("xor.circ")
 
 
-def lfsr(batch=False):
+def lfsr(batch=False, reset_fixture=False):
     s = Sheet()
-    s.controller(8, batch)
+    s.controller(8, batch, reset_fixture)
     s.const("SEED", 1, 8)
     if batch:
         batch_io(s)
@@ -152,8 +159,10 @@ def lfsr(batch=False):
         s.reg(selected, output, "WRITE", 8)
     s.pin("BYTE", "result", 8)
     s.pin("STATE", "state", 8)
+    if reset_fixture:
+        s.pin("RESET", "reset_sample")
     s.status(batch)
-    s.save("lfsr_batch.circ" if batch else "lfsr.circ")
+    s.save("lfsr_reset_test.circ" if reset_fixture else ("lfsr_batch.circ" if batch else "lfsr.circ"))
 
 
 def rom(sheet, address, output, table, addr_width=8, data_width=8):
@@ -241,7 +250,6 @@ if __name__ == "__main__":
     xor()
     lfsr()
     lfsr(True)
+    lfsr(reset_fixture=True)
     spn()
     spn(True)
-
-

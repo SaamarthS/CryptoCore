@@ -1,5 +1,9 @@
 """Drive Logisim Evolution 3.7.2 in a separate process; consume its pin trace."""
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass
 import os
+from time import perf_counter
 from pathlib import Path
 import shutil
 import subprocess
@@ -9,6 +13,26 @@ import xml.etree.ElementTree as ET
 CIRCUITS = Path(__file__).resolve().parents[1] / "hardware" / "logisim"
 
 
+@dataclass
+class Measurements:
+    rising_edges: int = 0
+    launches: int = 0
+    simulator_seconds: float = 0
+
+
+_current = ContextVar("simulator_measurements", default=None)
+
+
+@contextmanager
+def measure():
+    stats = Measurements()
+    token = _current.set(stats)
+    try:
+        yield stats
+    finally:
+        _current.reset(token)
+
+
 def command() -> list[str]:
     jar = os.environ.get("LOGISIM_JAR")
     if not jar:
@@ -16,7 +40,11 @@ def command() -> list[str]:
         jar = str(candidates[0]) if candidates else None
     if not jar or not Path(jar).is_file():
         raise RuntimeError("Set LOGISIM_JAR to the installed Logisim Evolution 3.7.2 JAR")
-    java = os.environ.get("JAVA_EXE") or shutil.which("java")
+    java = os.environ.get("JAVA_EXE")
+    if not java and os.name == "nt":
+        jdks = sorted(Path(os.environ.get("ProgramFiles", "C:/Program Files")).glob("Java/jdk-*/bin/java.exe"))
+        java = str(jdks[-1]) if jdks else None
+    java = java or shutil.which("java")
     if not java:
         raise RuntimeError("Set JAVA_EXE to a Java executable")
     return [java, "-Djava.awt.headless=true", "-jar", jar]
@@ -31,6 +59,7 @@ def run(sheet: ET.ElementTree, tty: str, ram: bytes | None = None) -> str:
             image = Path(directory) / "input.hex"
             image.write_text(raw_image(ram), encoding="ascii")
             args += ["--load", str(image)]
+        started = perf_counter()
         try:
             result = subprocess.run(args, capture_output=True,
                                     text=True, timeout=30, check=True)
@@ -38,6 +67,16 @@ def run(sheet: ET.ElementTree, tty: str, ram: bytes | None = None) -> str:
             raise RuntimeError("Logisim failed: " + error.stderr.strip()[-700:]) from error
         except subprocess.TimeoutExpired as error:
             raise RuntimeError("Logisim did not finish the transaction in 30 seconds") from error
+        stats = _current.get()
+        if stats is not None:
+            stats.launches += 1
+            stats.simulator_seconds += perf_counter() - started
+            if tty == "table,halt":
+                last = "0"
+                for line in result.stdout.splitlines():
+                    clock = line.split("\t")[-3].strip()
+                    stats.rising_edges += int(last == "0" and clock == "1")
+                    last = clock
         return result.stdout
 
 
@@ -85,12 +124,12 @@ def transaction(data: bytes, algorithm: str, key: int, inverse: bool) -> tuple[b
     trace = run(sheet, "table,halt", data)
     output = bytearray()
     continuation = key
-    widths = [8, 8, 1, 1] if stream else [8, 1, 1]
+    widths = [8, 8, 1, 1, 1] if stream else [8, 1, 1, 1]
     for line in trace.splitlines():
         fields = line.replace(" ", "").split("\t")
         if [len(field) for field in fields] != widths or any(set(f) - {"0", "1"} for f in fields):
             raise RuntimeError("Invalid or undefined simulator pin values")
-        if fields[-1] == "1":
+        if fields[-1] == "1" and fields[-3] == "1":
             if fields[-2] != "0":
                 raise RuntimeError("Conflicting busy and done signals")
             output.append(int(fields[0], 2))
@@ -112,4 +151,3 @@ def simulate(data: bytes, algorithm: str, key: int, inverse: bool = False) -> by
         block, key = transaction(data[start:start + 256], algorithm, key, inverse)
         output.extend(block)
     return bytes(output)
-
