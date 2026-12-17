@@ -135,7 +135,7 @@ For a group rehearsal, one person can operate **main**, a second can trace the a
 
 ### Make a change safely
 
-1. Clone the [private repo](https://github.com/SaamarthS/CryptoCore) with your own GitHub access. From the root, run `git switch -c lab/my-change`. Read [working agreements](../AGENTS.md) and the [interface](INTERFACE_SPEC.md). The standalone panel holds DONE until reset. The batch interface has different timing.
+1. Clone [CryptoCore](https://github.com/SaamarthS/CryptoCore). If you want to contribute without write access, fork it first and clone your fork. From the root, run `git switch -c lab/my-change`. Read [working agreements](../AGENTS.md) and the [interface](INTERFACE_SPEC.md). The standalone panel holds DONE until reset. The batch interface has different timing.
 2. For a visual experiment, use **File → Save As** on a separate copy. The rebuild command overwrites **CryptoCore.circ**. Record permanent changes in the corresponding builder so teammates can reproduce them.
 3. For automated tests, install Python and Java, then run the following in PowerShell from the repo root. Adjust the JAR path to your installation. Skip the build line if you're only testing the checked-in project.
 
