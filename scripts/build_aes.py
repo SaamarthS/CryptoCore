@@ -23,10 +23,12 @@ e1 f8 98 11 69 d9 8e 94 9b 1e 87 e9 ce 55 28 df
 DOUBLE = bytes(((v << 1) & 255) ^ (0x1b if v & 128 else 0) for v in range(256))
 
 
-def aes():
-    s = Sheet()
-    s.controller(10)
-    s.gate("OR", "LOAD", "BUSY", "WRITE")
+def aes(s=None):
+    standalone = s is None
+    if standalone:
+        s = Sheet()
+        s.controller(10)
+        s.gate("OR", "LOAD", "BUSY", "WRITE")
     s.const("RCINIT", 1, 8)
     rom(s, "RC", "RCDOUBLE", DOUBLE)
     s.mux("RCDOUBLE", "RCINIT", "LOAD", "RCD")
@@ -35,8 +37,9 @@ def aes():
         rom(s, f"K{12 + (row + 1) % 4}", f"KS{row}", SBOX)
     s.gate("XOR", "KS0", "RC", "KSRC", 8)
     for i in range(16):
-        s.const(f"KEY{i}", i, 8)
-        s.const(f"DATA{i}", 17 * i, 8)
+        if standalone or i:
+            s.const(f"KEY{i}", i, 8)
+            s.const(f"DATA{i}", 17 * i, 8)
         term = ("KSRC" if i == 0 else f"KS{i}") if i < 4 else f"NK{i - 4}"
         s.gate("XOR", f"K{i}", term, f"NK{i}", 8)
         s.mux(f"NK{i}", f"KEY{i}", "LOAD", f"KD{i}")
@@ -59,6 +62,8 @@ def aes():
             s.gate("XOR", f"ROUND{i}", f"NK{i}", f"NEXT{i}", 8)
             s.mux(f"NEXT{i}", f"WHITE{i}", "LOAD", f"QD{i}")
             s.reg(f"QD{i}", f"Q{i}", "WRITE", 8)
+    if not standalone:
+        return
     for i in range(16):
         s.pin(f"Q{i}", f"out{i:02}", 8)
     s.status()

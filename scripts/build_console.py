@@ -81,29 +81,6 @@ class Console(Sheet):
             if wire.get("to") == point(1070, 620):
                 self.c.remove(wire)
 
-    def controls(self):
-        self.caption(480, 30, "CryptoCore    /    Serial cipher    /    Encrypt and recover", 21)
-        self.caption(480, 65, "Poke START to 1. Tick the clock or enable auto-ticks. Pulse RESET to run again.")
-        self.comp(0, "Clock", 70, 120)
-        self.wire(70, 120, 100)
-        self.net(100, 120, "CLK", facing="west")
-        for x, name in [(250, "START"), (460, "RESET"), (690, "CUSTOM"), (910, "FLIP")]:
-            self.switch(x, 120, name)
-        self.caption(490, 170, "CUSTOM = 0 uses 52 and A6. Set CUSTOM = 1 for your own byte and nonzero seed.")
-        self.switch(130, 220, "USERDATA", 8)
-        self.switch(410, 220, "USERKEY", 8)
-        self.readout(670, 220, "INVALID")
-        self.readout(850, 220, "CLK")
-        self.caption(490, 265, "Data path    /    52 becomes F4 and returns to 52. FLIP corrupts bit 0 before recovery.")
-        for i, name in enumerate(["PLAIN", "CIPHER", "BYTE", "STATE", "RECOVERED"]):
-            self.readout(100 + i * 200, 310, name, 8)
-        for i, name in enumerate(["BUSY", "DECRYPT", "DONE_ALL", "MATCH", "ERROR"]):
-            self.readout(100 + i * 200, 380, name)
-        self.caption(490, 425, "Phase register    /    One active bit moves right on each processing edge.")
-        for i in range(8):
-            self.readout(70 + i * 120, 470, f"T{i}")
-        self.caption(480, 520, "One-hot controller   /   T0 through T7   /   Scroll down for the XOR datapath", 14)
-
     def sequencer(self):
         self.caption(490, 1480, "Two-pass control    /    Input selection, storage and comparison", 18)
         self.const("ONE", 1)
@@ -138,13 +115,6 @@ class Console(Sheet):
         self.gate("AND", "DONE_ALL", "UNEQUAL", "ERROR")
 
 
-def build():
-    s = Console()
-    s.import_core()
-    s.controls()
-    s.sequencer()
-    s.save("CryptoCore.circ")
-
-
 if __name__ == "__main__":
+    from scripts.build_multicore import build
     build()

@@ -40,3 +40,9 @@ The complete suite ran with CRYPTOCORE_SIM_TESTS=1 on December 13: 20 tests pass
 Open hardware/logisim/CryptoCore.circ in Logisim Evolution 3.7.2. The two-pass LFSR console accepts interactive START, RESET, CUSTOM, FLIP, USERDATA and USERKEY inputs. It saves the original byte and seed, captures ciphertext, reloads the datapath and holds the final equality check. The comparator demonstrates error detection against a stored original. See DEMO.md for controls and expected values.
 
 All 27 tests passed with simulator tests enabled in 95.034 seconds. Logisim's native API also exercised the unmodified schematic through the input pins, confirming 52 → F4 → 52, asynchronous reset, and 53 with ERROR high after fault injection. Inspected the native rendered panel and confirmed the desktop project opened. Desktop click automation was unavailable.
+
+## December 17 · Integrated three-core console
+
+CryptoCore.circ now contains a shared selector and clock with LFSR (00), SPN (01), AES-128 (10) and idle (11). This supersedes the single-engine console above. All three perform forward and inverse operations inside Logisim. The AES controls replace the first data and key bytes of the FIPS example. The full input, ciphertext and recovered block are displayed in four-word rows. See DEMO.md for the classroom sequence.
+
+The complete suite passed all 27 tests with real simulation enabled in 129.953 seconds. Tests cover phase progression, default and custom vectors, zero seed, idle, reset, persistent results and fault injection across all engines. Native Logisim 3.7.2 API checks switched through all four modes in the unmodified project and rendered docs/logisim-panel.png. The desktop window opened successfully. Desktop mouse interaction was not automated.

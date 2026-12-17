@@ -48,3 +48,11 @@ The circuit has sixteen state registers and sixteen key registers, each 8 bits w
 
 ## Verification
 The automated suite reads actual output pins. It checks known answers, ROM/permutation truth tables, a reset-pulse fixture, register captures, software agreement and authenticated file recovery. lfsr_reset_test.circ asserts RESET across a clock interval during startup and verifies the controller recovers. For a visual walkthrough and RAM-file procedure see DEMO.md. Simulator correctness does not establish FPGA timing closure.
+
+## Standalone three-core panel
+
+CryptoCore.circ contains main, LFSR, SPN and AES128. A two-bit equality comparator for each engine drives its reset through RESET OR (MODE != engine ID). All three receive the same clock. Changing MODE clears the previous circuit. The panel ORs the one-hot phase buses since only the selected engine can run. S0 is the first processing interval after loading. The reload interval and completed state have no active processing phase.
+
+The SPN uses separate forward and inverse nibble ROMs, fixed interleaving wires and two middle registers. Its key rotations are shared between directions. The AES forward circuit stores the final key and ciphertext. The return path first removes key 10. For a current expanded key with words W0 through W3, recover previous words 3, 2 and 1 by XORing adjacent current words. Recover word 0 with RotWord, SubWord and the reverse Rcon sequence starting at 36 hex. Inverse ShiftRows and inverse S-box lookup precede key XOR. The inverse column circuit adds four times the XOR of each opposite pair to both corresponding bytes before applying the forward column mixer. The last inverse round bypasses this mixer. Sixteen byte comparators contribute to MATCH.
+
+All three engines latch their operands. FLIP is sampled on the return load and changes the least significant bit of the first ciphertext byte. The comparison uses the entire saved plaintext. See [the demo guide](DEMO.md) for inputs and timing.

@@ -1,7 +1,10 @@
 # CryptoCore
 
-**For the classroom demo, open [CryptoCore.circ](hardware/logisim/CryptoCore.circ) directly in Logisim Evolution 3.7.2.** Poke START high and enable automatic ticks. The circuit encrypts 52 to F4, recovers 52 and holds MATCH high. [Standalone demo instructions](docs/DEMO.md)
-An educational digital cryptographic co-processor implemented in Logisim Evolution with a Python host, cipher verification and optional FPGA deployment.
+**For the classroom demo, open [CryptoCore.circ](hardware/logisim/CryptoCore.circ) directly in Logisim Evolution 3.7.2.** Select MODE 00 for LFSR, 01 for SPN or 10 for AES-128. Set START high and enable automatic ticks. Each core encrypts, decrypts and compares its result inside Logisim. The AES panel shows all 128 bits. [Standalone demo instructions](docs/DEMO.md)
+
+![Logisim Evolution showing a completed AES-128 round trip](docs/logisim-panel.png)
+
+The standalone project runs raw AES-128 encryption and decryption. The file host uses the following division of work.
 
 | Mode | Work executed in Logisim | Work executed by the host |
 |---|---|---|

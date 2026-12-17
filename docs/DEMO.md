@@ -2,15 +2,32 @@
 
 ## Standalone Logisim demonstration
 
-Open **hardware/logisim/CryptoCore.circ** with Logisim Evolution 3.7.2. This one file contains the clock, controller, storage, two-pass serial cipher and comparator. It works offline with Python and the browser closed.
+Open **hardware/logisim/CryptoCore.circ** in Logisim Evolution 3.7.2. The file contains three working subcircuits and a common control panel. It runs offline with the browser and Python closed. Use the project tree to inspect LFSR, SPN or AES128. Return to **main** to operate the shared controls.
 
-1. Select the hand-shaped poke tool. Keep CUSTOM, RESET and FLIP low. Click the square START pin to set it to 1.
-2. In Simulate, set the tick frequency to 4 or 8 Hz and enable automatic ticks. For manual stepping, disable automatic ticks and click the clock at the upper left. Each toggle advances half a period. Count transitions from low to high.
-3. Watch T0 through T7. The first rising edge loads PLAIN = 52 and STATE = A6. Edge 2 produces STATE = D3 and BYTE = 29. Edge 9 completes the first pass with BYTE = F4. Edge 10 captures CIPHER = F4 and reloads the saved seed. DECRYPT rises. Edge 18 produces RECOVERED = 52, DONE_ALL = 1 and MATCH = 1. The registers hold these results even as the clock continues.
-4. Set RESET high. Set FLIP high, leave START high, then release RESET. The XOR mask changes F4 to F5 on the return path. RECOVERED becomes 53 and ERROR rises. This comparator can check equality because the original is stored locally. Cryptographic authentication is a separate file-host operation.
-5. For a custom demonstration, hold RESET high, clear FLIP, set CUSTOM high and use the poke tool to edit USERDATA and USERKEY in hex. Try 41 and 37. Release RESET to see 41 → 76 → 41. A zero seed raises INVALID and inhibits the initial load. To stop in idle, lower START before releasing RESET.
+### Run the three examples
 
-Scroll down to trace the one-hot controller, BUSY reduction, feedback taps, muxes, shift registers and comparison logic. The same LFSR and data register perform both passes. The circuit saves the original byte and seed at the first load. At the second load it reads the first pass result and the saved seed. Only the second pass can assert DONE_ALL. To rebuild from the existing serial_lab.circ run `python -m scripts.build_console`.
+1. Select the hand-shaped poke tool. Hold RESET at 1 while setting the two MODE bits. Click individual bits in the square MODE pin. Leave CUSTOM and FLIP at 0. Set START to 1 and release RESET to 0.
+2. In Simulate, set the tick frequency to 4 or 8 Hz and enable automatic ticks. For single stepping, disable automatic ticks and click the clock at the upper left. Each click toggles one half-cycle. Count low-to-high transitions.
+3. Watch S0 through S9. The active phase moves with the clock. DECRYPT rises for the return pass. At DONE, check MATCH and compare PLAIN with BACK. The results hold while the clock continues.
+4. Raise RESET, choose another MODE and release RESET. The decoder holds unselected cores clear. Switching modes discards the previous result.
+
+| MODE | Core | Default plaintext | Ciphertext | Recovered | Rising edges |
+|---|---|---|---|---|---:|
+| 00 | LFSR | 52 | F4 | 52 | 18 |
+| 01 | SPN | 00 | 2C | 00 | 6 |
+| 10 | AES-128 | 00112233 44556677 8899AABB CCDDEEFF | 69C4E0D8 6A7B0430 D8CDB780 70B4C55A | Same as input | 22 |
+| 11 | Idle | All cores reset | | | 0 |
+
+Each engine uses a load edge, its processing edges, a reload edge and the return processing edges. The LFSR shifts eight times per pass. The SPN executes two rounds per pass. AES runs ten forward and ten inverse rounds. The AES symbol shows the first byte. The three rows below it show all four 32-bit words in order. During processing these rows expose intermediate states. Read the final words when DONE is high.
+
+### Experiments for the viva
+
+- **Serial feedback.** On the first LFSR edge, STATE = A6 and BYTE = 52. On edge 2, STATE = D3 and BYTE = 29. Explain the four XOR taps and the serial input at bit 7.
+- **Custom inputs.** Hold RESET high, set CUSTOM to 1 and edit DATA and KEY in hex. Try 41 and 37. LFSR yields 76 and recovers 41. A zero LFSR seed raises INVALID and inhibits loading. SPN accepts a zero key. In AES the two controls replace byte zero only. Bytes 1�15 retain the FIPS example values. The default AES key is 000102030405060708090A0B0C0D0E0F.
+- **Fault injection.** Set FLIP to 1 before releasing RESET. The return path inverts bit zero of the first ciphertext byte. With the default LFSR vector, F4 becomes F5 internally and BACK becomes 53. MATCH falls and ERROR rises at completion. In AES, check the full recovered block. The equality comparator uses the retained plaintext. The separate file application implements GCM authentication.
+- **Digital logic.** Scroll below the top panel to inspect MODE comparators and reset gating. Inspect each subcircuit for phase registers, XOR gates, muxes and key storage. AES uses the final encryption key to reconstruct earlier keys in reverse order. Inverse ShiftRows, inverse substitution, key XOR and inverse column mixing recover the original block. The final inverse round bypasses column mixing.
+
+To regenerate the standalone file from serial_lab.circ and the builders, run `python -m scripts.build_console` in the repository root. The generated file includes all three cores.
 
 ## Start with the circuit
 
