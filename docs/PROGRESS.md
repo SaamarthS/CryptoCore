@@ -46,3 +46,7 @@ All 27 tests passed with simulator tests enabled in 95.034 seconds. Logisim's na
 CryptoCore.circ now contains a shared selector and clock with LFSR (00), SPN (01), AES-128 (10) and idle (11). This supersedes the single-engine console above. All three perform forward and inverse operations inside Logisim. The AES controls replace the first data and key bytes of the FIPS example. The full input, ciphertext and recovered block are displayed in four-word rows. See DEMO.md for the classroom sequence.
 
 The complete suite passed all 27 tests with real simulation enabled in 129.953 seconds. Tests cover phase progression, default and custom vectors, zero seed, idle, reset, persistent results and fault injection across all engines. Native Logisim 3.7.2 API checks switched through all four modes in the unmodified project and rendered docs/logisim-panel.png. The desktop window opened successfully. Desktop mouse interaction was not automated.
+
+## December 17 - Team walkthrough
+
+Added the [Logisim walkthrough](LOGISIM_WALKTHROUGH.md) and contributor workflow. Captured default panel traces with Logisim Evolution 3.7.2 for all three modes. All four test_console cases passed with simulation enabled. This documentation change leaves circuit logic unchanged. Desktop clicks were not automated.

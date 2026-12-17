@@ -1,5 +1,7 @@
 # CryptoCore
 
+**New to the team?** Follow the [Logisim walkthrough and contributor guide](docs/LOGISIM_WALKTHROUGH.md) for the controls, clock traces, faculty questions and steps to change and test a circuit.
+
 **For the classroom demo, open [CryptoCore.circ](hardware/logisim/CryptoCore.circ) directly in Logisim Evolution 3.7.2.** Select MODE 00 for LFSR, 01 for SPN or 10 for AES-128. Set START high and enable automatic ticks. Each core encrypts, decrypts and compares its result inside Logisim. The AES panel shows all 128 bits. [Standalone demo instructions](docs/DEMO.md)
 
 ![Logisim Evolution showing a completed AES-128 round trip](docs/logisim-panel.png)

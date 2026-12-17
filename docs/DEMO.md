@@ -2,6 +2,8 @@
 
 ## Standalone Logisim demonstration
 
+**New to the team?** Follow the [Logisim walkthrough and contributor guide](LOGISIM_WALKTHROUGH.md) for the controls, clock traces, faculty questions and steps to change and test a circuit.
+
 Open **hardware/logisim/CryptoCore.circ** in Logisim Evolution 3.7.2. The file contains three working subcircuits and a common control panel. It runs offline with the browser and Python closed. Use the project tree to inspect LFSR, SPN or AES128. Return to **main** to operate the shared controls.
 
 ### Run the three examples
@@ -23,7 +25,7 @@ Each engine uses a load edge, its processing edges, a reload edge and the return
 ### Experiments for the viva
 
 - **Serial feedback.** On the first LFSR edge, STATE = A6 and BYTE = 52. On edge 2, STATE = D3 and BYTE = 29. Explain the four XOR taps and the serial input at bit 7.
-- **Custom inputs.** Hold RESET high, set CUSTOM to 1 and edit DATA and KEY in hex. Try 41 and 37. LFSR yields 76 and recovers 41. A zero LFSR seed raises INVALID and inhibits loading. SPN accepts a zero key. In AES the two controls replace byte zero only. Bytes 1–15 retain the FIPS example values. The default AES key is 000102030405060708090A0B0C0D0E0F.
+- **Custom inputs.** Hold RESET high, set CUSTOM to 1 and edit DATA and KEY in hex. Try 41 and 37. LFSR yields 76 and recovers 41. A zero LFSR seed raises INVALID and inhibits loading. SPN accepts a zero key. In AES the two controls replace byte zero only. Bytes 1â€“15 retain the FIPS example values. The default AES key is 000102030405060708090A0B0C0D0E0F.
 - **Fault injection.** Set FLIP to 1 before releasing RESET. The return path inverts bit zero of the first ciphertext byte. With the default LFSR vector, F4 becomes F5 internally and BACK becomes 53. MATCH falls and ERROR rises at completion. In AES, check the full recovered block. The equality comparator uses the retained plaintext. The separate file application implements GCM authentication.
 - **Digital logic.** Scroll below the top panel to inspect MODE comparators and reset gating. Inspect each subcircuit for phase registers, XOR gates, muxes and key storage. AES uses the final encryption key to reconstruct earlier keys in reverse order. Inverse ShiftRows, inverse substitution, key XOR and inverse column mixing recover the original block. The final inverse round bypasses column mixing.
 
