@@ -1,2 +1,4 @@
 cryptography>=42
 streamlit>=1.44,<2
+fastapi>=0.110,<1
+uvicorn>=0.28,<1

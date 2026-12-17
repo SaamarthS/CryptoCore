@@ -7,7 +7,9 @@ An educational digital cryptographic co-processor implemented in Logisim Evoluti
 | Two-round byte SPN | S-box ROM, bit permutation, rotated keys, inverse circuit | Batch RAM transfer, framing and HMAC |
 | AES-128/GCM | AES block encryption and key expansion | Nonce, counters, XOR, GHASH and tag verification |
 
-**Start the dashboard** from the repository root with `python -m streamlit run frontend/dashboard.py`. Choose LOGISIM_SIMULATION to run actual circuits. SOFTWARE_REFERENCE uses the manually implemented educational ciphers or the cryptography AESGCM library. FPGA_HARDWARE is reserved.
+**Start the hardware lab** with `python -m host.lab` from the repository root and open [the workbench](http://127.0.0.1:8510/). Run Logisim captures a transaction. Step and Play replay the measured pin values. Open in Logisim launches the editable project with its saved example inputs. Begin with [the wired serial circuit](hardware/logisim/serial_lab.circ).
+
+**Start File studio** in a second terminal with `python -m streamlit run frontend/dashboard.py`. Choose LOGISIM_SIMULATION to run actual circuits. SOFTWARE_REFERENCE uses the manually implemented educational ciphers or the cryptography AESGCM library. FPGA_HARDWARE is reserved.
 
 **Run the full suite** in PowerShell:
 

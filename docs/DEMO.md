@@ -1,5 +1,18 @@
 # December 21 lab demonstration
 
+## Start with the circuit
+
+Run `python -m host.lab` from the repository root. Open [the processor workbench](http://127.0.0.1:8510/) and click **Open in Logisim**. The browser reads a complete Logisim capture. The desktop simulator has its own independent clock and opens the saved project. For identical results use the default serial example on both sides.
+
+1. In serial_lab.circ locate the row of one-bit registers T0 through T7, then the OR chain below it. One high phase bit keeps BUSY asserted. The last phase shifts into DONE.
+2. On the browser, select LOAD to inspect the initial sample. Click the clock in Logisim until its first rising edge and select T0 in the browser. The two multiplexers loaded seed A6 and input 52.
+3. Predict the next value before pressing Step. Q0, Q2, Q3 and Q4 are 0, 1, 0 and 0. Their XOR inserts 1 into Q7. The register becomes D3. D0 XOR Q0 is zero, so the data byte shifts to 29. Compare the falling edge by clicking its low interval on the timing diagram.
+4. At clock nine, DONE rises, BUSY falls, STATE is E1 and BYTE is F4. Swap the input to F4, keep A6 and run again. The last byte returns to 52. Export the raw samples as CSV.
+5. Select the reset fixture to see the controller clear. In the circuit library open the teaching project to poke individual gate and register inputs. Logic lab provides interactive Boolean tables and a mux K-map.
+6. Select AES-128. The down-stream combinational buses show values for the current Q. The next rising edge captures the result. T9 bypasses MixColumns. Use **Flip input bit 0** to compare paired Logisim captures with the same key. This is a raw AES block experiment. Use File studio for authenticated GCM.
+
+Every capture attaches output pins to a temporary copy of the selected schematic. Each CSV row represents one sampled clock level. Phase bits identify the active interval after the edge. A shift consumes the feedback visible immediately before that edge. Orange register borders indicate changes from the preceding half-cycle. Regenerate the wired example with `python -m scripts.build_bench`.
+
 ## Run on the current machine
 From PowerShell at the repository root:
 

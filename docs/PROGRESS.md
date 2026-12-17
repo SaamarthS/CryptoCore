@@ -1,5 +1,11 @@
 # Development and handoff · December 13, 2026
 
+## December 17 · Hardware lab
+
+Added an editable, wired serial datapath and a loopback FastAPI workbench with a dependency-free browser interface. The trace viewer captures the real Logisim clock, controller phases and datapath pins for the wired LFSR, reset fixture, SPN in both directions and AES-128. It replays completed transactions independently of the GUI clock. The logic exercises are interactive truth tables. File studio runs separately on port 8501.
+
+All 23 tests passed with simulator tests enabled in 30.505 seconds. The new tests check the serial shift equations, reset recovery, SPN intermediate register and FIPS AES round states. The original publication and release notes follow.
+
 | Milestone | Evidence |
 |---|---|
 | Requirements and architecture | Teammate abstract read; roadmap, handshake and algorithms committed before core implementation. Chose an explicit two-round byte SPN and a separate standard AES path. |

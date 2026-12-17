@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CryptoCore · Hardware lab</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 36 36" width="32" stroke="currentColor" fill="none" stroke-width="2.4"><rect x="6" y="6" width="24" height="24" rx="5"/><path d="M12 1v5m6-5v5m6-5v5M12 30v5m6-5v5m6-5v5M1 12h5m-5 6h5m-5 6h5m24-12h5m-5 6h5m-5 6h5M23 13H13v10h10"/></svg>CryptoCore</div>
+<nav><button class="active" data-tab="bench">Processor</button><button data-tab="library">Circuit library</button><button data-tab="logic">Logic lab</button><a href="http://127.0.0.1:8501/" target="_blank">File studio ↗</a></nav>
+<span id="status">Connecting to Logisim…</span></header>
+<main>
+<section id="bench">
+<div class="heading"><div><small>ADLD &amp; CO &nbsp; / &nbsp; HARDWARE LAB</small><h1>Processor workbench</h1></div>
+<button class="open" id="open">Open in Logisim ↗</button></div>
+<form id="config">
+<label>Circuit<select id="mode"><option value="serial_lab">LFSR · Serial XOR</option><option value="lfsr_reset_test">LFSR · Reset pulse</option><option value="spn">SPN · Encrypt</option><option value="spn_inverse">SPN · Decrypt</option><option value="aes128">AES-128 · Block</option></select></label>
+<label><span id="inputLabel">Input byte</span><input id="data" value="52" spellcheck="false" autocomplete="off"></label>
+<label><span id="keyLabel">Seed</span><input id="key" value="A6" spellcheck="false" autocomplete="off"></label>
+<button class="primary" id="capture">Run Logisim</button>
+<button type="button" id="fixture">Load example</button>
+</form>
+<div id="notice" role="status"></div>
+<div id="display" hidden>
+<div class="grid">
+<article class="scope">
+<div class="bar"><h2>Datapath</h2><span id="source"></span><b id="phase"></b></div>
+<div id="fsm" aria-label="Controller phase"></div>
+<div id="drawing"></div>
+<div class="transport"><button id="rewind" title="Return to initial sample">↺</button><button id="back" title="Previous rising edge">|◀</button><button class="primary" id="play">▶ Play</button><button id="next">Step ⟶</button><select id="speed" aria-label="Playback speed"><option value="1500">0.5×</option><option selected value="750">1×</option><option value="375">2×</option></select><strong id="position"></strong></div>
+</article>
+<article class="inspector"><div class="bar"><h2>Edge inspector</h2></div><div id="inspect"></div></article>
+</div>
+<article class="wave"><div class="bar"><h2>Timing diagram</h2><span>Click any half-cycle to inspect it</span><button id="export">↓ CSV</button></div><div id="timing"></div></article>
+<article id="compare" hidden><div class="bar"><h2>AES avalanche experiment</h2><button id="flip">Flip input bit 0</button></div><div id="diff" class="pad"></div></article>
+<details><summary>All captured pins</summary><div id="pins"></div></details>
+</div>
+</section>
+<section id="library" hidden><small>LOGISIM EVOLUTION / EDITABLE PROJECTS</small><h1>Circuit library</h1>
+<p>Open a project on this computer or download its .circ file. The files use their saved example inputs. Use the poke tool on the clock to advance half a cycle.</p><div id="projects"></div></section>
+<section id="logic" hidden><small>ADLD &amp; CO / COMBINATIONAL LOGIC</small><h1>Logic lab</h1>
+<div class="grid"><article><div class="bar"><h2>XOR feedback</h2></div><div class="pad"><p>Toggle the inputs to follow the two minterms. The same gate combines the serial data bit with Q0.</p><div id="switches"><button id="a">A = 0</button> <button id="b">B = 1</button> <b id="y"></b></div><table><thead><tr><th>A</th><th>B</th><th>A′B</th><th>AB′</th><th>Y</th></tr></thead><tbody id="truth"></tbody></table><p>Y = A′B + AB′. The two ones sit diagonally in a two-variable Karnaugh map and cannot form a pair.</p><button data-open="teaching_lab">Open XorUnit in Logisim ↗</button></div></article>
+<article><div class="bar"><h2>Load multiplexer</h2></div><div class="pad"><p>Which byte reaches the register on the next rising edge?</p><button id="load">LOAD = 1</button><p id="mux"></p><table><tr><th>L / seed, shift</th><th>00</th><th>01</th><th>11</th><th>10</th></tr><tr id="low"><th>0</th><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr id="high"><th>1</th><td>0</td><td>0</td><td>1</td><td>1</td></tr></table><p>Each adjacent pair eliminates one variable. D = L′·shift + L·seed. The eight-bit mux repeats this equation for every bit.</p></div></article></div></section>
+</main><div id="toast" role="status" hidden></div><script src="lab.js"></script>
+</body></html>
