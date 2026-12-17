@@ -34,3 +34,9 @@ Rehearse DEMO.md on the presentation machine. Keep the demo inputs short for AES
 
 ## Release verification
 The complete suite ran with CRYPTOCORE_SIM_TESTS=1 on December 13: 20 tests passed in 27.304 seconds, zero failures and zero skips. Coverage includes all 65,536 software SPN block/key pairs, all four simulated XOR combinations, all S-box/rotation/permutation table entries, register and shift captures, reset recovery, binary file reconstruction, educational and GCM authentication, simulated AES known answers and Streamlit text encryption in each cipher mode. Simulator tests use actual JVM output. Manual GUI rehearsal on the team's presentation machine remains outstanding. Regenerating all schematic files produced no Git diff. Python bytecode compilation passed.
+
+## December 17 · Standalone Logisim demonstration
+
+Open hardware/logisim/CryptoCore.circ in Logisim Evolution 3.7.2. The two-pass LFSR console accepts interactive START, RESET, CUSTOM, FLIP, USERDATA and USERKEY inputs. It saves the original byte and seed, captures ciphertext, reloads the datapath and holds the final equality check. The comparator demonstrates error detection against a stored original. See DEMO.md for controls and expected values.
+
+All 27 tests passed with simulator tests enabled in 95.034 seconds. Logisim's native API also exercised the unmodified schematic through the input pins, confirming 52 → F4 → 52, asynchronous reset, and 53 with ERROR high after fault injection. Inspected the native rendered panel and confirmed the desktop project opened. Desktop click automation was unavailable.

@@ -1,4 +1,6 @@
 # CryptoCore
+
+**For the classroom demo, open [CryptoCore.circ](hardware/logisim/CryptoCore.circ) directly in Logisim Evolution 3.7.2.** Poke START high and enable automatic ticks. The circuit encrypts 52 to F4, recovers 52 and holds MATCH high. [Standalone demo instructions](docs/DEMO.md)
 An educational digital cryptographic co-processor implemented in Logisim Evolution with a Python host, cipher verification and optional FPGA deployment.
 
 | Mode | Work executed in Logisim | Work executed by the host |

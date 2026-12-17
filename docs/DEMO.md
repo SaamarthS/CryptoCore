@@ -1,5 +1,17 @@
 # December 21 lab demonstration
 
+## Standalone Logisim demonstration
+
+Open **hardware/logisim/CryptoCore.circ** with Logisim Evolution 3.7.2. This one file contains the clock, controller, storage, two-pass serial cipher and comparator. It works offline with Python and the browser closed.
+
+1. Select the hand-shaped poke tool. Keep CUSTOM, RESET and FLIP low. Click the square START pin to set it to 1.
+2. In Simulate, set the tick frequency to 4 or 8 Hz and enable automatic ticks. For manual stepping, disable automatic ticks and click the clock at the upper left. Each toggle advances half a period. Count transitions from low to high.
+3. Watch T0 through T7. The first rising edge loads PLAIN = 52 and STATE = A6. Edge 2 produces STATE = D3 and BYTE = 29. Edge 9 completes the first pass with BYTE = F4. Edge 10 captures CIPHER = F4 and reloads the saved seed. DECRYPT rises. Edge 18 produces RECOVERED = 52, DONE_ALL = 1 and MATCH = 1. The registers hold these results even as the clock continues.
+4. Set RESET high. Set FLIP high, leave START high, then release RESET. The XOR mask changes F4 to F5 on the return path. RECOVERED becomes 53 and ERROR rises. This comparator can check equality because the original is stored locally. Cryptographic authentication is a separate file-host operation.
+5. For a custom demonstration, hold RESET high, clear FLIP, set CUSTOM high and use the poke tool to edit USERDATA and USERKEY in hex. Try 41 and 37. Release RESET to see 41 → 76 → 41. A zero seed raises INVALID and inhibits the initial load. To stop in idle, lower START before releasing RESET.
+
+Scroll down to trace the one-hot controller, BUSY reduction, feedback taps, muxes, shift registers and comparison logic. The same LFSR and data register perform both passes. The circuit saves the original byte and seed at the first load. At the second load it reads the first pass result and the saved seed. Only the second pass can assert DONE_ALL. To rebuild from the existing serial_lab.circ run `python -m scripts.build_console`.
+
 ## Start with the circuit
 
 Run `python -m host.lab` from the repository root. Open [the processor workbench](http://127.0.0.1:8510/) and click **Open in Logisim**. The browser reads a complete Logisim capture. The desktop simulator has its own independent clock and opens the saved project. For identical results use the default serial example on both sides.
