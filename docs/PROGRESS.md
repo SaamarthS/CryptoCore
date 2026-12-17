@@ -1,5 +1,11 @@
 # Development and handoff · December 13, 2026
 
+## December 17 · Board-independent Verilog
+
+[Verilog lab](../hardware/fpga/README.md) adds a shared round-trip controller, byte datapaths, iterative AES-128 with reverse key expansion and a waveform testbench. Mode and operands latch on start. Reset arms the next transaction. The fault input is sampled at reload.
+
+The existing 27 tests passed with Logisim enabled. Three additional RTL tests passed separately with Icarus Verilog 13 and Logisim 3.7.2. They covered 200 round trips including faults, rejected inputs and default panel traces. The four-vector waveform demo produced the expected outputs. Yosys 0.72 generic synthesis with -noabc and check -assert reported zero problems. Board constraints, device timing, physical verification and host communication remain open pending board identification.
+
 ## December 17 · Hardware lab
 
 Added an editable, wired serial datapath and a loopback FastAPI workbench with a dependency-free browser interface. The trace viewer captures the real Logisim clock, controller phases and datapath pins for the wired LFSR, reset fixture, SPN in both directions and AES-128. It replays completed transactions independently of the GUI clock. The logic exercises are interactive truth tables. File studio runs separately on port 8501.

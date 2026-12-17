@@ -5,3 +5,5 @@ __pycache__/
 *.ccr
 *.key
 .streamlit/secrets.toml
+hardware/fpga/*.vcd
+hardware/fpga/*.vvp
