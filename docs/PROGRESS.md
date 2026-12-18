@@ -1,5 +1,9 @@
 # Development and handoff · December 13, 2026
 
+## December 18 · Team setup and verification
+
+The [README](../README.md) now covers both labs, prerequisites, expected waveform results and separate browser and RTL test commands. Repeated all three RTL tests with Logisim enabled and no skips. The Edge test verified both ciphertext downloads for blocks 10 and 4145. Generated waveforms, simulator binaries and local environments stay out of Git.
+
 ## December 18 · Image lab
 
 Added local image preview, indexed file blocks, explicit zero fill, AES-128 replay, selectable state bytes, S-box inspection and ciphertext download. The existing trace API receives a single block and key. File studio retains the full-file GCM workflow.
