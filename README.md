@@ -1,5 +1,7 @@
 # CryptoCore
 
+**[Image lab](http://127.0.0.1:8510/#image)** · Start `python -m host.lab`, choose an image and select a 16-byte block. Replay the actual AES-128 Logisim trace, inspect S-box values and download the selected block's ciphertext. [Rehearsal steps](docs/DEMO.md#image-lab)
+
 **[Verilog lab](hardware/fpga/README.md)** — Simulate the three selectable cores, inspect register waveforms and compare them with Logisim. Board selection and physical timing measurements are pending.
 
 **New to the team?** Follow the [Logisim walkthrough and contributor guide](docs/LOGISIM_WALKTHROUGH.md) for the controls, clock traces, faculty questions and steps to change and test a circuit.

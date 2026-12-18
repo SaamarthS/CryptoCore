@@ -1,5 +1,11 @@
 # Development and handoff · December 13, 2026
 
+## December 18 · Image lab
+
+Added local image preview, indexed file blocks, explicit zero fill, AES-128 replay, selectable state bytes, S-box inspection and ciphertext download. The existing trace API receives a single block and key. File studio retains the full-file GCM workflow.
+
+All 30 regression tests passed with real Logisim and Icarus enabled. The separate Edge test passed automatic playback, manual stepping, input changes and a narrow viewport check. Downloads for blocks 10 and 4145 of logisim-panel.png matched independent AES results, including three zero-fill bytes on the last block. See [demo instructions](DEMO.md#image-lab).
+
 ## December 17 · Board-independent Verilog
 
 [Verilog lab](../hardware/fpga/README.md) adds a shared round-trip controller, byte datapaths, iterative AES-128 with reverse key expansion and a waveform testbench. Mode and operands latch on start. Reset arms the next transaction. The fault input is sampled at reload.

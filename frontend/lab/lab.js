@@ -51,19 +51,30 @@ function serial(r, old) {
   body += text(399,374,"Serial input to D7 on a shift edge",amber,14);
   return svg(800,390,body);
 }
+let laneIndex=0;
 function matrix(r,prefix,previous) {
   return '<div class="matrix">'+Array.from({length:16},(_,i)=>{
     const net=prefix+(4*(i%4)+Math.floor(i/4));
-    return `<span class="${r[net]!==previous[net]?"changed":""}">${hex(r[net])}</span>`;
+    const lane=Number(net.slice(prefix.length));
+    const style=r[net]!==previous[net]?"changed":"";
+    if(prefix==="Q") return `<button class="${style}" data-lane="${lane}" aria-label="Inspect Q${lane}" aria-pressed="${lane===laneIndex}">${hex(r[net])}</button>`;
+    return `<span class="${style} ${prefix==="SB" && lane===laneIndex?"lookup":""}">${hex(r[net])}</span>`;
   }).join("")+"</div>";
 }
 function aes(r,old) {
   const lane=(name,prefix)=>`<div><p class="hint">${name}</p>${matrix(r,prefix,old)}</div>`;
   return '<div class="pad"><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">'+
-    lane("State Q · captured","Q")+lane("Round key K","K")+
+    lane("State Q · select a byte","Q")+lane("Round key K","K")+
     lane("SubBytes · combinational","SB")+lane("MixColumns · combinational","MC")+
     '</div><p class="hint">Column-major AES state · T9 bypasses MixColumns</p></div>';
 }
+$("drawing").onclick=e=>{
+  if(e.target.dataset.lane===undefined) return;
+  stop();
+  laneIndex=Number(e.target.dataset.lane);
+  render();
+  $("drawing").querySelector('[data-lane="'+laneIndex+'"]').focus({preventScroll:true});
+};
 function spn(r) {
   const names=["DATA","INPUT","WHITE","SUB1",mode==="spn"?"PERM":"MIX1","ROUND1","MID","SUB2","LASTROUND","BYTE"];
   let body="";
@@ -125,7 +136,14 @@ function render() {
   }
   html+=line("BUSY / DONE",r.BUSY+" / "+r.DONE);
   html+=line("Phase bits",Object.keys(r).filter(n=>/^T\d+$/.test(n)).reverse().map(n=>r[n]).join(""));
+  if(mode==="aes128" && r.BUSY){
+    const q=hex(r["Q"+laneIndex]);
+    html+=`<div class="byteLookup"><small>S-BOX · LANE ${laneIndex}</small>
+      <p>Q${laneIndex} = ${q} → row ${q[0]}, column ${q[1]} → <b>${hex(r["SB"+laneIndex])}</b></p>`+
+      line("Next Q"+laneIndex,hex(r["NEXT"+laneIndex]))+"</div>";
+  }
   if (r.DONE) html+=`<p style="overflow-wrap:anywhere;color:${mint}">Output · ${mode==="aes128"?Array.from({length:16},(_,i)=>hex(r["Q"+i])).join(""):hex(r.BYTE)}</p>`;
+  if(imageMode) showBlockResult(r);
   $("inspect").innerHTML=html;
   $("pins").innerHTML=Object.entries(r).map(([k,v])=>line(k,v+"",v!==old[k])).join("");
   $("back").disabled=!index;
@@ -141,11 +159,11 @@ $("fsm").onclick=e=>{
 $("flip").onclick=async()=>{
   const id=requestId;
   $("flip").disabled=true;
-  const data=$("data").value.replace(/\s/g,"");
+  const data=inputs().data.replace(/\s/g,"");
   const changed=hex(parseInt(data.slice(0,2),16)^1)+data.slice(2);
   $("diff").textContent="Running second AES circuit…";
   try{
-    const other=await post("/trace/aes128",{data:changed,key:$("key").value});
+    const other=await post("/trace/aes128",{data:changed,key:inputs().key});
     if(id!==requestId) return;
     $("diff").innerHTML=rows.map((r,i)=>{
       if(!r.CLK) return "";
@@ -175,7 +193,7 @@ function go(i){
 function start(){
   if(index===rows.length-1) go(0);
   $("play").textContent="Ⅱ Pause";
-  timer=setInterval(()=>go(index+1),Number($("speed").value));
+  timer=setInterval(()=>go(index+(imageMode && index%2?2:1)),Number($("speed").value));
 }
 $("play").onclick=()=>timer?stop():start();
 $("speed").onchange=()=>{if(timer){stop();start();}};
@@ -201,26 +219,33 @@ async function post(url,body){
   if(!response.ok) throw Error(result.detail||"Logisim failed");
   return result;
 }
+let imageMode=false;
+function inputs(){
+  return imageMode ? blockInputs() : {data:$("data").value,key:$("key").value};
+}
 function invalidate(){
   requestId++;
   $("diff").textContent="Compare captured AES states with a second Logisim run after flipping the low bit of the first input byte.";
   $("flip").disabled=false;
   stop();
   $("display").hidden=true;
+  $("roadmap").hidden=false;
   $("capture").disabled=false;
   $("status").className="";
   $("status").textContent="Awaiting capture";
-  $("notice").textContent="Run Logisim to capture the new inputs.";
+  $("notice").textContent=imageMode?"":"Run Logisim to capture the new inputs.";
+  $("encryptBlock").disabled=false;
 }
 async function capture(){
   invalidate();
   const id=requestId;
-  mode=$("mode").value;
+  mode=imageMode?"aes128":$("mode").value;
+  $("encryptBlock").disabled=true;
   $("capture").disabled=true;
   $("status").textContent="Running Logisim…";
   $("notice").textContent="Capturing pins on both clock edges…";
   try{
-    const trace=await post("/trace/"+mode,{data:$("data").value,key:$("key").value});
+    const trace=await post("/trace/"+mode,inputs());
     if(id!==requestId) return;
     rows=trace;
     $("source").textContent=mode+".circ · trace replay";
@@ -228,12 +253,21 @@ async function capture(){
     $("status").className="ok";
     $("notice").textContent="";
     $("display").hidden=false;
+    $("roadmap").hidden=true;
+    $("blockResult").hidden=!imageMode;
     go(mode==="serial_lab"?1:0);
+    if(imageMode && !$("bench").hidden){
+      $("blockResult").scrollIntoView({block:"start"});
+      start();
+    }
   }catch(error){
     if(id!==requestId) return;
     $("notice").textContent=error.message;
     $("status").textContent="Capture failed";
-  }finally{if(id===requestId) $("capture").disabled=false;}
+  }finally{if(id===requestId) {
+    $("capture").disabled=false;
+    $("encryptBlock").disabled=false;
+  }}
 }
 function fixture(){
   const name=$("mode").value;
@@ -271,7 +305,16 @@ $("open").onclick=()=>launch($("mode").value);
 document.querySelectorAll("[data-open]").forEach(btn=>btn.onclick=()=>launch(btn.dataset.open));
 document.querySelectorAll("[data-tab]").forEach(btn=>btn.onclick=()=>{
   stop();
-  document.querySelectorAll("main section").forEach(sec=>sec.hidden=sec.id!==btn.dataset.tab);
+  const tab=btn.dataset.tab;
+  const showImage=tab==="image";
+  document.querySelectorAll("main section").forEach(sec=>sec.hidden=sec.id!==(showImage?"bench":tab));
+  if((tab==="bench" || showImage) && imageMode!==showImage){
+    imageMode=showImage;
+    $("manual").hidden=imageMode;
+    $("imageLab").hidden=!imageMode;
+    if(imageMode) invalidate();
+    else capture();
+  }
   document.querySelectorAll("[data-tab]").forEach(el=>el.classList.toggle("active",btn===el));
 });
 let a=0,b=1,load=1;
@@ -292,4 +335,5 @@ $("a").onclick=()=>{a^=1;logic();};
 $("b").onclick=()=>{b^=1;logic();};
 $("load").onclick=()=>{load^=1;logic();};
 logic();
-fixture();
+if(location.hash==="#image") document.querySelector('[data-tab="image"]').click();
+else fixture();

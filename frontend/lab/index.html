@@ -2,14 +2,41 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CryptoCore · Hardware lab</title><link rel="stylesheet" href="style.css">
+<title>CryptoCore · Hardware lab</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="image.css">
 </head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 36 36" width="32" stroke="currentColor" fill="none" stroke-width="2.4"><rect x="6" y="6" width="24" height="24" rx="5"/><path d="M12 1v5m6-5v5m6-5v5M12 30v5m6-5v5m6-5v5M1 12h5m-5 6h5m-5 6h5m24-12h5m-5 6h5m-5 6h5M23 13H13v10h10"/></svg>CryptoCore</div>
-<nav><button class="active" data-tab="bench">Processor</button><button data-tab="library">Circuit library</button><button data-tab="logic">Logic lab</button><a href="http://127.0.0.1:8501/" target="_blank">File studio ↗</a></nav>
+<nav><button class="active" data-tab="bench">Processor</button><button data-tab="image">Image lab</button><button data-tab="library">Circuit library</button><button data-tab="logic">Logic lab</button><a href="http://127.0.0.1:8501/" target="_blank">File studio ↗</a></nav>
 <span id="status">Connecting to Logisim…</span></header>
 <main>
 <section id="bench">
+<div id="imageLab" hidden>
+<div class="heading"><div><small>IMAGE LAB &nbsp; / &nbsp; AES-128</small><h1>Image to ciphertext</h1></div>
+<button id="sample">Load sample image</button></div>
+<div class="imageGrid">
+<article id="drop">
+<button id="pick"><img id="preview" alt="Selected image preview" hidden><span>Choose image</span></button>
+<input hidden type="file" id="upload" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp">
+<div id="fileName">Drop an image here</div><div id="fileSize" class="hint">PNG · JPEG · WebP · GIF · BMP</div>
+</article>
+<article class="blocks">
+<div class="bar"><h2>File blocks</h2><span id="total">16 bytes each</span>
+<div class="pager"><button id="prevPage" aria-label="Previous blocks">‹</button><label>Block <input type="number" id="jump" min="0" aria-label="Block number"></label><button id="nextPage" aria-label="Next blocks">›</button></div></div>
+<div id="cards"></div>
+<div id="selection"><div id="range"></div><div id="plain"></div></div>
+</article></div>
+<form id="imageForm"><label>AES-128 demo key · hex<input id="imageKey" maxlength="32" spellcheck="false" autocomplete="off"></label>
+<button class="primary" id="encryptBlock">Encrypt block &amp; play</button>
+<div class="explain">Local simulation uses the selected file bytes and key. Headers count too.<br>For the entire file, use <a href="http://127.0.0.1:8501/" target="_blank">File studio ↗</a></div></form>
+<article id="roadmap">
+<div class="bar"><h2>Inside the AES circuit</h2><b>11 rising edges</b></div>
+<div class="stages">
+<div><small>01 &nbsp; / &nbsp; LOAD</small><h3>Input ⊕ key</h3><p>The first four bytes fill the first column. The register captures the result of the key XOR.</p></div>
+<div><small>02–10 &nbsp; / &nbsp; ROUNDS 1–9</small><h3>Transform the state</h3><p>Pause and select a byte in State Q to trace its S-box lookup. Step once to capture the next round.</p></div>
+<div><small>11 &nbsp; / &nbsp; FINAL ROUND</small><h3>Read the ciphertext</h3><p>The final round skips MixColumns. When DONE rises, download the 16 output bytes in file order.</p></div>
+</div></article>
+</div>
+<div id="manual">
 <div class="heading"><div><small>ADLD &amp; CO &nbsp; / &nbsp; HARDWARE LAB</small><h1>Processor workbench</h1></div>
 <button class="open" id="open">Open in Logisim ↗</button></div>
 <form id="config">
@@ -19,8 +46,10 @@
 <button class="primary" id="capture">Run Logisim</button>
 <button type="button" id="fixture">Load example</button>
 </form>
+</div>
 <div id="notice" role="status"></div>
 <div id="display" hidden>
+<article id="blockResult" hidden><div class="bar"><h2 id="blockLabel"></h2><span id="resultLabel"></span><code id="resultBytes"></code><button id="saveBlock" disabled>↓ 16 bytes</button></div></article>
 <div class="grid">
 <article class="scope">
 <div class="bar"><h2>Datapath</h2><span id="source"></span><b id="phase"></b></div>
@@ -40,5 +69,5 @@
 <section id="logic" hidden><small>ADLD &amp; CO / COMBINATIONAL LOGIC</small><h1>Logic lab</h1>
 <div class="grid"><article><div class="bar"><h2>XOR feedback</h2></div><div class="pad"><p>Toggle the inputs to follow the two minterms. The same gate combines the serial data bit with Q0.</p><div id="switches"><button id="a">A = 0</button> <button id="b">B = 1</button> <b id="y"></b></div><table><thead><tr><th>A</th><th>B</th><th>A′B</th><th>AB′</th><th>Y</th></tr></thead><tbody id="truth"></tbody></table><p>Y = A′B + AB′. The two ones sit diagonally in a two-variable Karnaugh map and cannot form a pair.</p><button data-open="teaching_lab">Open XorUnit in Logisim ↗</button></div></article>
 <article><div class="bar"><h2>Load multiplexer</h2></div><div class="pad"><p>Which byte reaches the register on the next rising edge?</p><button id="load">LOAD = 1</button><p id="mux"></p><table><tr><th>L / seed, shift</th><th>00</th><th>01</th><th>11</th><th>10</th></tr><tr id="low"><th>0</th><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr id="high"><th>1</th><td>0</td><td>0</td><td>1</td><td>1</td></tr></table><p>Each adjacent pair eliminates one variable. D = L′·shift + L·seed. The eight-bit mux repeats this equation for every bit.</p></div></article></div></section>
-</main><div id="toast" role="status" hidden></div><script src="lab.js"></script>
+</main><div id="toast" role="status" hidden></div><script src="lab.js"></script><script src="image.js"></script>
 </body></html>

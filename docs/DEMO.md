@@ -1,5 +1,17 @@
 # December 21 lab demonstration
 
+## Image lab
+
+1. Start `python -m host.lab` from the repo root with Logisim configured. Visit [Image lab](http://127.0.0.1:8510/#image). Use the bundled demo generator or drop a PNG, JPEG, GIF, WebP or BMP up to 32 MiB onto the preview.
+2. Pick a card or type a zero-based block number and press Enter. Each small strip represents 16 encoded file bytes. Brighter cells indicate higher byte values. The first four hex bytes are printed on each card. Block 0 includes the file header. The selection shows the entire block in file order, with amber zero fill for a short final block.
+3. Leave the public example key in place and click **Encrypt block & play**. Only the selected block and key go to the local trace API. Logisim Evolution runs aes128.circ once. The browser replays its 22 samples, advancing one rising edge at a time. Click the timing diagram for falling edges.
+4. Pause at T0 after edge 1. Read the input XOR key in State Q. Select a state byte to see its captured S-box output in the edge inspector. Step through nine full rounds, then show the last round bypassing MixColumns. DONE rises on edge 11. Download the 16 ciphertext bytes or export all pins to CSV.
+5. For a repeatable check, upload [logisim-panel.png](logisim-panel.png) and select block 10 (bytes 160–175). With key `000102030405060708090A0B0C0D0E0F`, expect `773948BBABDCD5C1800CD884AF3D2039`.
+
+This exercise demonstrates a single raw AES encryption. For whole-file authenticated encryption, use AES-128/GCM in File studio. GCM encrypts counter blocks and has different outputs. Use demo keys because the key is visible in the trace and CSV.
+
+Optional browser test with the lab running, Python Playwright and Microsoft Edge installed: `python tests/image_lab_browser.py`.
+
 ## Standalone Logisim demonstration
 
 **New to the team?** Follow the [Logisim walkthrough and contributor guide](LOGISIM_WALKTHROUGH.md) for the controls, clock traces, faculty questions and steps to change and test a circuit.
