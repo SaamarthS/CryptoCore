@@ -1,0 +1,363 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<project source="2.7.1" version="1.0">
+  <tool name="Edit Tool" />
+  <lib desc="#Wiring" name="0" />
+  <lib desc="#Gates" name="1" />
+  <lib desc="#Plexers" name="2" />
+  <lib desc="#Arithmetic" name="3" />
+  <lib desc="#Memory" name="4" />
+  <lib desc="#I/O" name="5" />
+  <lib desc="#Base" name="6">
+    <tool name="Text Tool">
+      <a name="text" val="" />
+      <a name="font" val="SansSerif plain 12" />
+      <a name="halign" val="center" />
+      <a name="valign" val="base" />
+    </tool>
+  </lib>
+  <main name="main" />
+  <options>
+    <a name="gateUndefined" val="ignore" />
+    <a name="simlimit" val="1000" />
+    <a name="simrand" val="0" />
+  </options>
+  <circuit name="SPN_SBox_Permute">
+    <a name="circuit" val="SPN_SBox_Permute" />
+    <a name="clabel" val="SPN" />
+    <a name="clabelup" val="north" />
+    <comp lib="6" loc="(360,40)" name="Text">
+      <a name="text" val="Combinational SPN Stage: AES S-Box ROM (256x8) + Bit-Rotate (ROTL 3) + Key XOR" />
+    </comp>
+    <comp lib="0" loc="(90,140)" name="Pin">
+      <a name="tristate" val="false" />
+      <a name="width" val="8" />
+      <a name="label" val="DATA_BYTE" />
+    </comp>
+    <comp lib="0" loc="(90,260)" name="Pin">
+      <a name="tristate" val="false" />
+      <a name="width" val="8" />
+      <a name="label" val="ROUND_KEY" />
+    </comp>
+    <comp lib="0" loc="(200,210)" name="Constant">
+      <a name="value" val="0x1" />
+    </comp>
+    <comp lib="4" loc="(330,140)" name="ROM">
+      <a name="addrWidth" val="8" />
+      <a name="dataWidth" val="8" />
+      <a name="contents">addr/data: 8 8
+63 7c 77 7b f2 6b 6f c5 30 01 67 2b fe d7 ab 76
+ca 82 c9 7d fa 59 47 f0 ad d4 a2 af 9c a4 72 c0
+b7 fd 93 26 36 3f f7 cc 34 a5 e5 f1 71 d8 31 15
+04 c7 23 c3 18 96 05 9a 07 12 80 e2 eb 27 b2 75
+09 83 2c 1a 1b 6e 5a a0 52 3b d6 b3 29 e3 2f 84
+53 d1 00 ed 20 fc b1 5b 6a cb be 39 4a 4c 58 cf
+d0 ef aa fb 43 4d 33 85 45 f9 02 7f 50 3c 9f a8
+51 a3 40 8f 92 9d 38 f5 bc b6 da 21 10 ff f3 d2
+cd 0c 13 ec 5f 97 44 17 c4 a7 7e 3d 64 5d 19 73
+60 81 4f dc 22 2a 90 88 46 ee b8 14 de 5e 0b db
+e0 32 3a 0a 49 06 24 5c c2 d3 ac 62 91 95 e4 79
+e7 c8 37 6d 8d d5 4e a9 6c 56 f4 ea 65 7a ae 08
+ba 78 25 2e 1c a6 b4 c6 e8 dd 74 1f 4b bd 8b 8a
+70 3e b5 66 48 03 f6 0e 61 35 57 b9 86 c1 1d 9e
+e1 f8 98 11 69 d9 8e 94 9b 1e 87 e9 ce 55 28 df
+8c a1 89 0d bf e6 42 68 41 99 2d 0f b0 54 bb 16</a>
+    </comp>
+    <comp lib="3" loc="(440,150)" name="Shifter">
+      <a name="width" val="8" />
+      <a name="shift" val="rl" />
+    </comp>
+    <comp lib="0" loc="(370,180)" name="Constant">
+      <a name="width" val="3" />
+      <a name="value" val="0x3" />
+    </comp>
+    <comp lib="1" loc="(560,170)" name="XOR Gate">
+      <a name="width" val="8" />
+      <a name="inputs" val="2" />
+    </comp>
+    <comp lib="0" loc="(650,170)" name="Pin">
+      <a name="facing" val="west" />
+      <a name="output" val="true" />
+      <a name="width" val="8" />
+      <a name="label" val="SPN_OUT" />
+    </comp>
+    <wire from="(90,140)" to="(190,140)" />
+    <wire from="(200,210)" to="(240,210)" />
+    <wire from="(240,180)" to="(240,210)" />
+    <wire from="(330,140)" to="(400,140)" />
+    <wire from="(370,180)" to="(400,180)" />
+    <wire from="(400,160)" to="(400,180)" />
+    <wire from="(440,150)" to="(500,150)" />
+    <wire from="(90,260)" to="(500,260)" />
+    <wire from="(500,190)" to="(500,260)" />
+    <wire from="(560,170)" to="(650,170)" />
+  </circuit>
+  <circuit name="LFSR_Keystream_32">
+    <a name="circuit" val="LFSR_Keystream_32" />
+    <a name="clabel" val="LFSR32" />
+    <a name="clabelup" val="north" />
+    <comp lib="6" loc="(360,40)" name="Text">
+      <a name="text" val="32-bit Galois LFSR: x^32 + x^22 + x^2 + x + 1 (Tap Mask 0x80200003)" />
+    </comp>
+    <comp lib="0" loc="(90,120)" name="Pin">
+      <a name="tristate" val="false" />
+      <a name="label" val="CLK" />
+    </comp>
+    <comp lib="0" loc="(90,170)" name="Pin">
+      <a name="tristate" val="false" />
+      <a name="label" val="RST" />
+    </comp>
+    <comp lib="0" loc="(90,220)" name="Pin">
+      <a name="tristate" val="false" />
+      <a name="label" val="LOAD_EN" />
+    </comp>
+    <comp lib="0" loc="(90,270)" name="Pin">
+      <a name="tristate" val="false" />
+      <a name="width" val="32" />
+      <a name="label" val="SEED_IN" />
+    </comp>
+    <comp lib="2" loc="(220,170)" name="Multiplexer">
+      <a name="width" val="32" />
+      <a name="enable" val="false" />
+    </comp>
+    <comp lib="4" loc="(330,170)" name="Register">
+      <a name="width" val="32" />
+      <a name="label" val="LFSR_REG" />
+    </comp>
+    <comp lib="3" loc="(450,180)" name="Shifter">
+      <a name="width" val="32" />
+      <a name="shift" val="lr" />
+    </comp>
+    <comp lib="0" loc="(390,210)" name="Constant">
+      <a name="width" val="5" />
+      <a name="value" val="0x1" />
+    </comp>
+    <comp lib="0" loc="(450,250)" name="Constant">
+      <a name="width" val="32" />
+      <a name="value" val="0x80200003" />
+    </comp>
+    <comp lib="1" loc="(560,200)" name="XOR Gate">
+      <a name="width" val="32" />
+      <a name="inputs" val="2" />
+    </comp>
+    <comp lib="0" loc="(650,120)" name="Pin">
+      <a name="facing" val="west" />
+      <a name="output" val="true" />
+      <a name="width" val="32" />
+      <a name="label" val="KEYSTREAM_32" />
+    </comp>
+    <wire from="(90,270)" to="(190,270)" />
+    <wire from="(190,180)" to="(190,270)" />
+    <wire from="(90,220)" to="(200,220)" />
+    <wire from="(200,190)" to="(200,220)" />
+    <wire from="(220,170)" to="(300,170)" />
+    <wire from="(90,120)" to="(310,120)" />
+    <wire from="(310,120)" to="(310,190)" />
+    <wire from="(90,170)" to="(290,170)" />
+    <wire from="(290,170)" to="(290,200)" />
+    <wire from="(290,200)" to="(320,200)" />
+    <wire from="(320,190)" to="(320,200)" />
+    <wire from="(330,170)" to="(410,170)" />
+    <wire from="(370,120)" to="(370,170)" />
+    <wire from="(370,120)" to="(650,120)" />
+    <wire from="(390,210)" to="(410,210)" />
+    <wire from="(410,190)" to="(410,210)" />
+    <wire from="(450,180)" to="(500,180)" />
+    <wire from="(450,250)" to="(500,250)" />
+    <wire from="(500,220)" to="(500,250)" />
+    <wire from="(560,200)" to="(590,200)" />
+    <wire from="(590,200)" to="(590,320)" />
+    <wire from="(160,320)" to="(590,320)" />
+    <wire from="(160,160)" to="(160,320)" />
+    <wire from="(160,160)" to="(190,160)" />
+  </circuit>
+  <circuit name="FSM_Controller">
+    <a name="circuit" val="FSM_Controller" />
+    <a name="clabel" val="FSM" />
+    <a name="clabelup" val="north" />
+    <comp lib="6" loc="(360,40)" name="Text">
+      <a name="text" val="Sequential FSM Controller: IDLE(0)-&gt;LOAD(1)-&gt;SPN_R1..4(2)-&gt;FINAL_MIX(3)-&gt;XOR(4)-&gt;DONE(5)" />
+    </comp>
+    <comp lib="0" loc="(90,120)" name="Pin">
+      <a name="tristate" val="false" />
+      <a name="label" val="CLK" />
+    </comp>
+    <comp lib="0" loc="(90,170)" name="Pin">
+      <a name="tristate" val="false" />
+      <a name="label" val="RST" />
+    </comp>
+    <comp lib="0" loc="(90,220)" name="Pin">
+      <a name="tristate" val="false" />
+      <a name="label" val="START" />
+    </comp>
+    <comp lib="4" loc="(280,140)" name="Counter">
+      <a name="width" val="3" />
+      <a name="max" val="0x5" />
+      <a name="label" val="STATE_REG" />
+    </comp>
+    <comp lib="4" loc="(280,260)" name="Counter">
+      <a name="width" val="3" />
+      <a name="max" val="0x4" />
+      <a name="label" val="ROUND_CNT" />
+    </comp>
+    <comp lib="0" loc="(390,180)" name="Constant">
+      <a name="width" val="3" />
+      <a name="value" val="0x5" />
+    </comp>
+    <comp lib="3" loc="(460,150)" name="Comparator">
+      <a name="width" val="3" />
+      <a name="mode" val="unsigned" />
+    </comp>
+    <comp lib="0" loc="(580,110)" name="Pin">
+      <a name="facing" val="west" />
+      <a name="output" val="true" />
+      <a name="width" val="3" />
+      <a name="label" val="FSM_STATE" />
+    </comp>
+    <comp lib="0" loc="(580,150)" name="Pin">
+      <a name="facing" val="west" />
+      <a name="output" val="true" />
+      <a name="label" val="DONE" />
+    </comp>
+    <comp lib="0" loc="(580,260)" name="Pin">
+      <a name="facing" val="west" />
+      <a name="output" val="true" />
+      <a name="width" val="3" />
+      <a name="label" val="ROUND_OUT" />
+    </comp>
+    <wire from="(90,120)" to="(260,120)" />
+    <wire from="(260,120)" to="(260,280)" />
+    <wire from="(90,170)" to="(270,170)" />
+    <wire from="(270,160)" to="(270,290)" />
+    <wire from="(90,220)" to="(250,220)" />
+    <wire from="(250,140)" to="(250,260)" />
+    <wire from="(280,140)" to="(420,140)" />
+    <wire from="(360,110)" to="(360,140)" />
+    <wire from="(360,110)" to="(580,110)" />
+    <wire from="(390,180)" to="(420,180)" />
+    <wire from="(420,160)" to="(420,180)" />
+    <wire from="(460,150)" to="(580,150)" />
+    <wire from="(280,260)" to="(580,260)" />
+  </circuit>
+  <circuit name="main">
+    <a name="circuit" val="main" />
+    <a name="clabel" val="" />
+    <comp lib="6" loc="(390,35)" name="Text">
+      <a name="text" val="Hardware-Accelerated Cryptographic Co-Processor (AES-GCM / LFSR + SPN)" />
+    </comp>
+    <comp lib="0" loc="(90,120)" name="Clock">
+      <a name="label" val="SYS_CLK" />
+    </comp>
+    <comp lib="0" loc="(90,150)" name="Pin">
+      <a name="tristate" val="false" />
+      <a name="label" val="RST" />
+    </comp>
+    <comp lib="0" loc="(90,180)" name="Pin">
+      <a name="tristate" val="false" />
+      <a name="label" val="START" />
+    </comp>
+    <comp lib="0" loc="(90,260)" name="Pin">
+      <a name="tristate" val="false" />
+      <a name="width" val="8" />
+      <a name="label" val="CTR_BYTE_IN" />
+    </comp>
+    <comp lib="0" loc="(90,340)" name="Pin">
+      <a name="tristate" val="false" />
+      <a name="width" val="8" />
+      <a name="label" val="PT_BYTE_IN" />
+    </comp>
+    <comp lib="0" loc="(90,390)" name="Pin">
+      <a name="tristate" val="false" />
+      <a name="width" val="32" />
+      <a name="label" val="KEY_SEED" />
+    </comp>
+    <comp lib="" loc="(280,140)" name="FSM_Controller" />
+    <comp lib="" loc="(280,310)" name="LFSR_Keystream_32" />
+    <comp lib="0" loc="(350,310)" name="Splitter">
+      <a name="incoming" val="32" />
+      <a name="bit0" val="0" />
+      <a name="bit1" val="0" />
+      <a name="bit2" val="0" />
+      <a name="bit3" val="0" />
+      <a name="bit4" val="0" />
+      <a name="bit5" val="0" />
+      <a name="bit6" val="0" />
+      <a name="bit7" val="0" />
+      <a name="bit8" val="none" />
+      <a name="bit9" val="none" />
+      <a name="bit10" val="none" />
+      <a name="bit11" val="none" />
+      <a name="bit12" val="none" />
+      <a name="bit13" val="none" />
+      <a name="bit14" val="none" />
+      <a name="bit15" val="none" />
+      <a name="bit16" val="none" />
+      <a name="bit17" val="none" />
+      <a name="bit18" val="none" />
+      <a name="bit19" val="none" />
+      <a name="bit20" val="none" />
+      <a name="bit21" val="none" />
+      <a name="bit22" val="none" />
+      <a name="bit23" val="none" />
+      <a name="bit24" val="none" />
+      <a name="bit25" val="none" />
+      <a name="bit26" val="none" />
+      <a name="bit27" val="none" />
+      <a name="bit28" val="none" />
+      <a name="bit29" val="none" />
+      <a name="bit30" val="none" />
+      <a name="bit31" val="none" />
+    </comp>
+    <comp lib="" loc="(470,270)" name="SPN_SBox_Permute" />
+    <comp lib="1" loc="(600,300)" name="XOR Gate">
+      <a name="width" val="8" />
+      <a name="inputs" val="2" />
+    </comp>
+    <comp lib="0" loc="(700,300)" name="Pin">
+      <a name="facing" val="west" />
+      <a name="output" val="true" />
+      <a name="width" val="8" />
+      <a name="label" val="CT_BYTE_OUT" />
+    </comp>
+    <comp lib="5" loc="(700,150)" name="LED">
+      <a name="label" val="DONE_LED" />
+    </comp>
+    <comp lib="0" loc="(700,120)" name="Pin">
+      <a name="facing" val="west" />
+      <a name="output" val="true" />
+      <a name="width" val="3" />
+      <a name="label" val="STATE_OUT" />
+    </comp>
+    <comp lib="5" loc="(580,100)" name="Hex Digit Display" />
+    <wire from="(90,120)" to="(230,120)" />
+    <wire from="(230,120)" to="(230,300)" />
+    <wire from="(230,130)" to="(250,130)" />
+    <wire from="(230,300)" to="(250,300)" />
+    <wire from="(90,150)" to="(250,150)" />
+    <wire from="(210,150)" to="(210,310)" />
+    <wire from="(210,310)" to="(250,310)" />
+    <wire from="(90,180)" to="(240,180)" />
+    <wire from="(240,140)" to="(240,180)" />
+    <wire from="(240,140)" to="(250,140)" />
+    <wire from="(240,180)" to="(240,320)" />
+    <wire from="(240,320)" to="(250,320)" />
+    <wire from="(90,390)" to="(220,390)" />
+    <wire from="(220,330)" to="(220,390)" />
+    <wire from="(220,330)" to="(250,330)" />
+    <wire from="(280,130)" to="(580,130)" />
+    <wire from="(580,120)" to="(580,130)" />
+    <wire from="(580,120)" to="(700,120)" />
+    <wire from="(580,100)" to="(580,120)" />
+    <wire from="(280,150)" to="(700,150)" />
+    <wire from="(280,310)" to="(350,310)" />
+    <wire from="(370,300)" to="(410,300)" />
+    <wire from="(410,280)" to="(410,300)" />
+    <wire from="(410,280)" to="(440,280)" />
+    <wire from="(90,260)" to="(440,260)" />
+    <wire from="(470,270)" to="(540,270)" />
+    <wire from="(540,270)" to="(540,280)" />
+    <wire from="(90,340)" to="(510,340)" />
+    <wire from="(510,320)" to="(510,340)" />
+    <wire from="(510,320)" to="(540,320)" />
+    <wire from="(600,300)" to="(700,300)" />
+  </circuit>
+</project>

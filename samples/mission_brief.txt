@@ -1,0 +1,12 @@
+MISSION BRIEF // HARDWARE-ACCELERATED CRYPTOGRAPHIC CO-PROCESSOR
+----------------------------------------------------------------------
+Classification : CONFIDENTIAL
+Architecture   : Hybrid Host (Python 75%) + Logisim Silicon (25%)
+Cipher Pipeline: 128-bit CTR + 4-Round SPN (AES S-Box ROM, ShiftRows)
+                 + 4x32-bit Galois LFSR (x^32 + x^22 + x^2 + x + 1)
+Integrity Seal : GF(2^128) GHASH Authentication Tag (AEAD)
+
+Step 1: Python slices this text into uniform 16-byte chunks & pads.
+Step 2: Logisim FSM scrambles each block in 8 deterministic clock ticks.
+Step 3: Python attaches a tamper-evident 128-bit GHASH seal.
+Step 4: Verification aborts immediately if even 1 bit is altered!

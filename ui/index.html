@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HW-Crypto Studio | Orange &amp; Cream</title>
+  <link rel="stylesheet" href="/styles.css?v=4" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="7" y="7" width="10" height="10" rx="2" />
+          <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Hardware Cryptographic Studio</div>
+        <div class="brand-sub">Fast Encryption &bull; Slow Chunk Simulation &bull; Logisim Circuit</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="encrypt">1. Encrypt &amp; Share</button>
+      <button class="nav-tab" data-tab="decrypt">2. Receive &amp; Unlock</button>
+      <button class="nav-tab" data-tab="hardware">3. Hardware Circuit (Logisim)</button>
+    </nav>
+
+    <div class="header-right">
+      <div class="chip-badge">
+        <span class="pulse-dot"></span>
+        <span id="hwBadgeText">Logisim .circ Ready</span>
+      </div>
+      <a class="btn btn-sm" href="/api/circuit/download" download="crypto_coprocessor.circ">Download .circ</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ================================================================ -->
+    <!-- TAB 1: ENCRYPT & SHARE                                           -->
+    <!-- ================================================================ -->
+    <section id="tab-encrypt" class="tab-panel active">
+      <div class="split-grid">
+        <!-- LEFT SIDE: FILE & KEY SETUP -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Prepare Your File to Share</div>
+            <span class="pill pill-cyan">Sender</span>
+          </div>
+
+          <div class="step-block">
+            <div class="step-header">
+              <div class="step-title">
+                <span class="step-badge">1</span>
+                <span>Select Image or Text File</span>
+              </div>
+              <div class="segmented">
+                <button class="seg-btn active" id="modeFileBtn">Browse / Drop File</button>
+                <button class="seg-btn" id="modeTextBtn">Type Text</button>
+              </div>
+            </div>
+
+            <div id="fileInputWrap">
+              <div class="dropzone" id="dropzone">
+                <input type="file" id="fileInput" hidden />
+                <div class="dropzone-title" id="dropzoneTitle">Click to browse from your device, or drag &amp; drop here</div>
+                <div class="dropzone-sub" id="dropzoneSub">Works with images (.png, .jpg) and text documents (.txt, .json)</div>
+              </div>
+              <div class="flex-wrap mt-10">
+                <span style="font-size:11.5px;color:var(--orange-muted);">Quick Samples:</span>
+                <button class="btn btn-sm" id="loadSampleImgBtn">Sample Image (.png)</button>
+                <button class="btn btn-sm" id="loadSampleTxtBtn">Sample Text (.txt)</button>
+              </div>
+            </div>
+
+            <div id="textInputWrap" style="display:none;">
+              <label class="field-label" for="directFilename">Filename</label>
+              <input type="text" id="directFilename" value="warm_note.txt" class="mb-8" />
+              <label class="field-label" for="directText">Message Content</label>
+              <textarea id="directText">Hello friend! Here is a confidential note locked by the hardware co-processor. Each 16-byte chunk is scrambled inside our Logisim circuit and sealed so only your Private Key and this file's unique Secret Password can open it.</textarea>
+            </div>
+
+            <div class="mt-10">
+              <label class="field-label">Selected File Preview</label>
+              <div class="preview-box" id="inputPreviewBox">
+                <span style="font-size:12px;color:var(--orange-muted);">Select a file or type text above</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-block">
+            <div class="step-header">
+              <div class="step-title">
+                <span class="step-badge">2</span>
+                <span>Public / Private Key &amp; File Password</span>
+              </div>
+              <button class="btn btn-sm" id="genKeyPairBtn">New Key Pair</button>
+            </div>
+
+            <label class="field-label" for="encryptPubKey">Recipient Public Key (Shareable — Locks File)</label>
+            <div class="input-row mb-8">
+              <input type="text" id="encryptPubKey" class="mono" placeholder="PUB-..." />
+              <button class="btn btn-sm" id="copyPubKeyBtn">Copy</button>
+            </div>
+
+            <div class="step-header" style="margin-top:10px;margin-bottom:6px;">
+              <label class="field-label" style="margin:0;" for="encryptPassword">Unique Secret Password (Per File)</label>
+              <div class="segmented">
+                <button class="seg-btn active" id="passAutoBtn" type="button">Auto-Create Each Encrypt</button>
+                <button class="seg-btn" id="passCustomBtn" type="button">Custom</button>
+              </div>
+            </div>
+            <div class="input-row mb-8">
+              <input type="text" id="encryptPassword" class="mono" readonly placeholder="A unique password will be created when you encrypt..." />
+              <button class="btn btn-sm" id="copyPassBtn" type="button">Copy</button>
+            </div>
+
+            <label class="field-label" for="generatedPrivKeyDisplay">Matching Recipient Private Key (Keep Private)</label>
+            <div class="input-row">
+              <input type="text" id="generatedPrivKeyDisplay" class="mono" readonly />
+              <button class="btn btn-sm" id="copyPrivKeyBtn">Copy</button>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="simulateEncryptBtn" style="width:100%;">
+            Simulate &amp; Encrypt File
+          </button>
+        </div>
+
+        <!-- RIGHT SIDE: FAST ENCRYPTION + SLOW CHUNK SIMULATION + CHUNK INSPECTOR -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span>Live Breakup &amp; Chunk Simulation</span>
+              <span class="pill pill-amber" id="encSimPill">Waiting to Simulate</span>
+            </div>
+            <div class="flex-wrap">
+              <div class="segmented" title="Chunk Simulation Speed">
+                <button class="seg-btn active" id="speedGuidedBtn" type="button">Slow (Step-by-Step)</button>
+                <button class="seg-btn" id="speedFastBtn" type="button">Fast</button>
+              </div>
+              <button class="btn btn-sm" id="replayEncSimBtn" disabled>Replay</button>
+              <button class="btn btn-sm" id="downloadHcryptBtn" disabled>Download .hcrypt</button>
+            </div>
+          </div>
+
+          <div class="sim-pipeline">
+            <div class="sim-stage" id="encStage1">
+              <div class="sim-stage-label">1. Breakup &amp; Pad</div>
+              <div class="sim-stage-sub" id="encStage1Sub">Creating 16B chunks</div>
+            </div>
+            <div class="sim-stage" id="encStage2">
+              <div class="sim-stage-label">2. Logisim HW Scramble</div>
+              <div class="sim-stage-sub" id="encStage2Sub">FSM + S-Box + LFSR</div>
+            </div>
+            <div class="sim-stage" id="encStage3">
+              <div class="sim-stage-label">3. Key Wrap &amp; Seal</div>
+              <div class="sim-stage-sub" id="encStage3Sub">X25519 + GF(2^128) Tag</div>
+            </div>
+          </div>
+
+          <!-- Immediate Share/Download Ready Box (appears as soon as fast backend finishes) -->
+          <div id="shareReadyBox" class="banner banner-success" style="display:none;flex-direction:column;gap:8px;">
+            <div>
+              <strong>Encrypted in <span id="encBackendMs">--</span>!</strong> Unique File Password:
+              <span class="mono" id="generatedFileSecretBadge" style="background:#ffffff;padding:2px 8px;border-radius:6px;border:1px solid var(--orange-bright);color:var(--orange-deep);font-weight:700;"></span>
+            </div>
+            <div class="flex-wrap">
+              <button class="btn btn-sm btn-emerald" style="padding:6px 12px;font-size:12px;" id="goToUnlockBtn">Open in "Receive &amp; Unlock" &rarr;</button>
+              <button class="btn btn-sm" id="copyShareCredsBtn">Copy Private Key + Password</button>
+              <button class="btn btn-sm btn-danger" id="testTamperHandoffBtn">Test 1-Bit Tamper &rarr;</button>
+            </div>
+          </div>
+
+          <div class="sim-visual-stage" id="encVisualStage">
+            <div style="text-align:center;padding:54px 18px;color:var(--orange-muted);font-size:13px;line-height:1.6;">
+              Choose an image or text on the left and click <strong style="color:var(--orange-main);">Simulate &amp; Encrypt File</strong>.<br/>
+              Encryption completes in under a second while your chunks animate slowly one by one so you can inspect every chunk!
+            </div>
+          </div>
+
+          <!-- Interactive Chunk Explorer & Inside-Chunk Preview -->
+          <div class="chunk-browser-card" id="encChunkBrowser" style="display:none;">
+            <div class="flex-between mb-8">
+              <strong style="font-size:12.5px;">Access &amp; Preview Inside Chunks</strong>
+              <span style="font-size:11px;color:var(--orange-muted);" id="encChunkCountHint">Click any chunk to inspect its bytes</span>
+            </div>
+            <div class="chunk-pill-strip" id="encChunkPills"></div>
+            <div class="chunk-inspector-box" id="encChunkInspector"></div>
+          </div>
+
+          <div class="grid-4 mt-14">
+            <div class="stat-box">
+              <div class="stat-label">Chunks (16B)</div>
+              <div class="stat-val mono" id="statBlocks">--</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Padding Added</div>
+              <div class="stat-val mono" id="statPad">--</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">HW Clock Cycles</div>
+              <div class="stat-val mono" style="color:var(--orange-main);" id="statCycles">--</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">GF(2<sup>128</sup>) Tag</div>
+              <div class="stat-val mono" style="font-size:11px;" id="statTag">--</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: RECEIVE & UNLOCK                                          -->
+    <!-- ================================================================ -->
+    <section id="tab-decrypt" class="tab-panel">
+      <div class="split-grid">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Open Shared Encrypted File</div>
+            <span class="pill pill-indigo">Recipient</span>
+          </div>
+
+          <div class="step-block">
+            <div class="step-header">
+              <div class="step-title">
+                <span class="step-badge">1</span>
+                <span>Select Shared <span class="mono">.hcrypt</span> File</span>
+              </div>
+            </div>
+            <div class="dropzone" id="decryptDropzone">
+              <input type="file" id="decryptFileInput" hidden />
+              <div class="dropzone-title" id="decryptFileLabel">Click to browse or drag &amp; drop a shared .hcrypt file</div>
+              <div class="dropzone-sub" id="decryptFileSub">Or send an encrypted file directly from Tab 1</div>
+            </div>
+          </div>
+
+          <div class="step-block">
+            <div class="step-header">
+              <div class="step-title">
+                <span class="step-badge">2</span>
+                <span>Enter Private Key &amp; File Password</span>
+              </div>
+              <div class="flex-wrap">
+                <button class="btn btn-sm" id="autofillCredsBtn">Autofill My Keys</button>
+                <button class="btn btn-sm" id="clearCredsBtn">Clear</button>
+              </div>
+            </div>
+
+            <label class="field-label" for="decryptPrivKey">Your Private Key (<span class="mono">PRIV-...</span>)</label>
+            <input type="text" id="decryptPrivKey" class="mono mb-8" placeholder="Paste recipient Private Key (PRIV-...)" />
+
+            <label class="field-label" for="decryptPassword">File Secret Password (From Sender)</label>
+            <input type="text" id="decryptPassword" class="mono" placeholder="Enter this file's secret password..." />
+          </div>
+
+          <button class="btn btn-emerald" id="simulateDecryptBtn" style="width:100%;" disabled>
+            Simulate Verification &amp; Unlock File
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span>Live Verification &amp; Chunk Reassembly</span>
+              <span class="pill pill-indigo" id="decSimPill">Awaiting File</span>
+            </div>
+            <button class="btn btn-sm btn-emerald" style="padding:6px 12px;font-size:12px;" id="downloadRestoredBtn" disabled>Download Restored File</button>
+          </div>
+
+          <div class="sim-pipeline">
+            <div class="sim-stage" id="decStage1">
+              <div class="sim-stage-label">1. Key &amp; Seal Check</div>
+              <div class="sim-stage-sub" id="decStage1Sub">X25519 + GF(2^128) Tag</div>
+            </div>
+            <div class="sim-stage" id="decStage2">
+              <div class="sim-stage-label">2. Chunk-by-Chunk Reverse</div>
+              <div class="sim-stage-sub" id="decStage2Sub">Logisim FSM Keystream</div>
+            </div>
+            <div class="sim-stage" id="decStage3">
+              <div class="sim-stage-label">3. Reassemble File</div>
+              <div class="sim-stage-sub" id="decStage3Sub">Unpad &amp; Restore</div>
+            </div>
+          </div>
+
+          <div id="decryptBanner" class="banner banner-info" style="display:none;"></div>
+
+          <div class="sim-visual-stage" id="decVisualStage">
+            <div style="text-align:center;padding:48px 16px;color:var(--orange-muted);font-size:13px;line-height:1.6;">
+              Load a shared <span class="mono">.hcrypt</span> file, enter the Private Key and Secret Password, and click <strong style="color:var(--orange-main);">Simulate Verification &amp; Unlock File</strong>.
+            </div>
+          </div>
+
+          <div class="chunk-browser-card" id="decChunkBrowser" style="display:none;">
+            <div class="flex-between mb-8">
+              <strong style="font-size:12.5px;">Access &amp; Preview Decrypted Chunks</strong>
+              <span style="font-size:11px;color:var(--orange-muted);" id="decChunkCountHint">Click any chunk to inspect its restored bytes</span>
+            </div>
+            <div class="chunk-pill-strip" id="decChunkPills"></div>
+            <div class="chunk-inspector-box" id="decChunkInspector"></div>
+          </div>
+
+          <div class="mt-14">
+            <label class="field-label">Restored Original Output</label>
+            <div class="preview-box" id="restoredPreviewBox" style="min-height:140px;max-height:240px;">
+              <span style="font-size:12px;color:var(--orange-muted);">File remains locked until Private Key, Password, and Seal verify</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: EXACT LOGISIM CIRCUIT (GREEN, BLUE, CREAM & BLACK WIRES)  -->
+    <!-- ================================================================ -->
+    <section id="tab-hardware" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>Logisim Circuit Explorer (<span class="mono">hardware/crypto_coprocessor.circ</span>)</span>
+            <span class="pill pill-cyan">8 Clock Cycles / Block</span>
+          </div>
+          <div class="flex-wrap">
+            <button class="btn btn-sm" id="hwLoadBtn">Load Bus</button>
+            <button class="btn btn-sm btn-primary" style="padding:6px 12px;font-size:12px;" id="hwStepBtn">+1 Clock Tick</button>
+            <button class="btn btn-sm btn-emerald" style="padding:6px 12px;font-size:12px;" id="hwRunAllBtn">Run Full 8 Cycles</button>
+            <button class="btn btn-sm btn-danger" id="hwResetBtn">RST = 1</button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div>
+            <label class="field-label" for="hwKeyHex">KEY_IN (128-bit Hex)</label>
+            <input type="text" id="hwKeyHex" class="mono" value="00112233445566778899AABBCCDDEEFF" />
+          </div>
+          <div>
+            <label class="field-label" for="hwNonceHex">NONCE_IN (96-bit Hex)</label>
+            <input type="text" id="hwNonceHex" class="mono" value="A1B2C3D4E5F60708090A0B0C" />
+          </div>
+          <div>
+            <label class="field-label" for="hwCounter">BLK_COUNTER</label>
+            <input type="number" id="hwCounter" class="mono" value="2" min="0" />
+          </div>
+          <div>
+            <label class="field-label" for="hwPayloadHex">PT_IN (128-bit Hex)</label>
+            <input type="text" id="hwPayloadHex" class="mono" value="48656C6C6F2048617264776172652101" />
+          </div>
+        </div>
+
+        <div class="flex-between mt-14 mb-8">
+          <div class="flex-wrap">
+            <div class="segmented" id="circuitTabs">
+              <button class="seg-btn active" data-circ="main">main (Top-Level)</button>
+              <button class="seg-btn" data-circ="FSM_Controller">FSM_Controller</button>
+              <button class="seg-btn" data-circ="LFSR_Keystream_32">LFSR_Keystream_32</button>
+              <button class="seg-btn" data-circ="SPN_SBox_Permute">SPN_SBox_Permute</button>
+            </div>
+            <button class="btn btn-sm" id="circBackBtn" style="display:none;">&larr; Back to main</button>
+          </div>
+          <div class="logisim-breadcrumb">
+            <span id="circBreadcrumb" class="mono" style="font-weight:700;color:var(--blue-main);">main</span>
+            <span>&bull;</span>
+            <span id="circMetaCount">Fitted to screen &bull; Drag, scroll, or use pan/zoom buttons</span>
+          </div>
+        </div>
+
+        <!-- Fitted Interactive Pan/Zoom Logisim Viewport (Green, Blue, Cream + Black lines) -->
+        <div class="logisim-viewport" id="logisimViewport">
+          <svg class="hw-svg" id="logisimSvg" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="logisim-toolbar">
+            <button class="logisim-tool-btn" id="panLeftBtn" type="button" title="Pan Left">&larr;</button>
+            <button class="logisim-tool-btn" id="panUpBtn" type="button" title="Pan Up">&uarr;</button>
+            <button class="logisim-tool-btn" id="panDownBtn" type="button" title="Pan Down">&darr;</button>
+            <button class="logisim-tool-btn" id="panRightBtn" type="button" title="Pan Right">&rarr;</button>
+            <button class="logisim-tool-btn" id="zoomInBtn" type="button" title="Zoom In">+</button>
+            <button class="logisim-tool-btn" id="zoomOutBtn" type="button" title="Zoom Out">&minus;</button>
+            <button class="logisim-tool-btn" id="fitViewBtn" type="button" title="Fit Entire Circuit to Screen">Fit Screen</button>
+            <span class="mono" id="zoomPctLabel" style="color:var(--blue-main);font-size:11px;font-weight:700;padding:0 5px;">100%</span>
+          </div>
+        </div>
+
+        <div class="grid-4 mt-14">
+          <div class="stat-box">
+            <div class="stat-label">FSM State &amp; Op</div>
+            <div class="stat-val mono" style="font-size:12.5px;color:var(--blue-main);" id="hwRegFsm">IDLE (000)</div>
+            <div style="font-size:11px;color:var(--orange-muted);margin-top:3px;" id="hwRegOp">Waiting for START=1</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">4x 32-bit LFSR Lanes</div>
+            <div class="stat-val mono" style="font-size:11px;color:var(--green-main);" id="hwRegLfsr">00000000 00000000 00000000 00000000</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">SPN State Register</div>
+            <div class="stat-val mono" style="font-size:11px;color:var(--orange-main);" id="hwRegSpn">00000000000000000000000000000000</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">DATA_OUT Bus</div>
+            <div class="stat-val mono" style="font-size:11px;color:var(--green-main);" id="hwRegOut">00000000000000000000000000000000</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-14">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">AES S-Box ROM (256x8)</div>
+            <span style="font-size:11.5px;color:var(--orange-muted);" id="sboxLookupSummary">Active lookups highlighted</span>
+          </div>
+          <div class="sbox-grid" id="sboxGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Clock Cycle Trace &amp; Subcircuit Summary</div>
+          </div>
+          <div class="table-wrap" style="max-height:250px;">
+            <table>
+              <thead><tr><th>CLK</th><th>FSM</th><th>RND</th><th>Hardware Operation</th></tr></thead>
+              <tbody id="hwTraceBody">
+                <tr><td colspan="4" style="text-align:center;color:var(--orange-muted);padding:18px;">Click "+1 Clock Tick" or "Run Full 8 Cycles".</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap mt-10">
+            <table>
+              <thead><tr><th>Subcircuit</th><th>Role</th><th>Parts</th><th>Wires</th></tr></thead>
+              <tbody id="circInventoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js?v=4"></script>
+</body>
+</html>
